@@ -225,6 +225,31 @@ main.view{min-height:calc(100dvh - 200px)}
 .guide[open] summary::before{content:'–'}
 .guide ol{padding-left:22px;margin:4px 0 12px}.guide li{margin-bottom:6px}
 .emcalc{margin:0 0 12px}.emcalc input{max-width:220px}
+
+.gd{max-width:760px}
+.gd-kicker{margin:0;font-size:14px;font-weight:700;color:light-dark(#b8460a,#ff9a5c);text-transform:uppercase;letter-spacing:.06em}
+.gd-title{font-size:clamp(26px,5vw,34px);line-height:1.15;margin:4px 0 12px}
+.gd-prog{height:10px;border-radius:999px;background:var(--panel);overflow:hidden}.gd-prog div{height:100%;background:#f26b1d;border-radius:999px}
+.gd-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin:14px 0 24px}
+.gd-lead{font-size:17px;margin:0 0 12px}
+.gd-card h4{margin:12px 0 8px;font-size:16px}
+.gd-steps{list-style:none;padding:0;margin:0 0 12px;counter-reset:gs}
+.gd-steps li{counter-increment:gs;border-top:1px solid var(--line)}
+.gd-steps label,.gd-steps li>span{display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer;font-size:16px;line-height:1.45}
+.gd-steps input{width:24px;height:24px;min-height:0;flex:none;margin-top:1px;accent-color:#0b4f8a}
+.gd-steps input:checked+span{color:var(--mute);text-decoration:line-through}
+.gd-acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.gd-done{width:100%;min-height:56px;font-size:18px;font-weight:800;border-radius:14px}
+.gd-h{margin:8px 0 10px}
+.gd-map{list-style:none;padding:0;margin:0 0 16px}
+.gd-map li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.gd-map .dot{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:var(--panel);color:var(--mute)}
+.gd-map li.ok .dot{background:#0b4f8a;color:#fff}
+.gd-map li.now{background:light-dark(#fff4ec,#2a1d14);border-radius:12px;padding:10px;border-top-color:transparent}
+.gd-map li.now .dot{background:#f26b1d;color:#101418}
+.gd-map li.lock{opacity:.7}
+.gloss{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.gloss li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -246,6 +271,18 @@ main.view{min-height:calc(100dvh - 200px)}
 <div class="chips" id="chips"><div class="in" id="chipsIn"></div></div>
 <main class="view" id="view">
 
+<section class="band" id="guida">
+  <div class="wrap gd">
+    <p class="gd-kicker" id="gdKicker">Il tuo percorso</p>
+    <h2 class="gd-title" id="gdTitle">Il tuo prossimo passo</h2>
+    <div class="gd-prog" aria-hidden="true"><div id="gdBar"></div></div>
+    <p class="small mute" id="gdProgTxt"></p>
+    <article class="gd-card" id="gdCard"></article>
+    <h3 class="gd-h">La strada da qui in avanti</h3>
+    <ol class="gd-map" id="gdMap"></ol>
+    <p class="small mute">Non devi ricordare niente: ogni volta che apri INVEST trovi qui il passo da fare. Le parole difficili sono spiegate nella schermata Impara, alla scheda "Parole facili".</p>
+  </div>
+</section>
 <section class="band" id="sintesi">
   <div class="wrap" id="feedBox" hidden style="margin-bottom:12px;padding:12px 16px;border-left:4px solid #f26b1d;background:var(--panel);border-radius:6px"><p style="margin:0" id="feedTxt"></p><p class="small mute" style="margin:4px 0 0" id="feedDate"></p></div>
   <p class="wrap disc">Strumento didattico e di simulazione, non consulenza finanziaria personalizzata. Prepara le mosse, gli ordini li confermi tu nel broker. Rendimenti futuri ipotetici, nessuna garanzia.</p>
@@ -406,6 +443,13 @@ main.view{min-height:calc(100dvh - 200px)}
   </div>
 </section>
 
+<section class="band panel" id="glossario">
+  <div class="wrap">
+    <h2>Parole facili</h2>
+    <p class="mute">Le parole che trovi nell'app e nel broker, spiegate come a un amico.</p>
+    <ul class="gloss" id="glossList"></ul>
+  </div>
+</section>
 <section class="band" id="astuzie">
   <div class="wrap two">
     <div>
@@ -737,7 +781,7 @@ function render(){
   const A = avvisi(T), ICON = {alta:'!',media:'!',info:'i'};
   $('alerts').innerHTML = A.map(a => `<li class="lv-${a[0]}"><span class="ic" aria-label="${a[0]==='alta'?'Importante':a[0]==='media'?'Attenzione':'Informazione'}">${ICON[a[0]]}</span><div><strong>${esc(a[1])}</strong><span class="small">${esc(a[2])}</span></div></li>`).join('') || '<li class="lv-info"><span class="ic">i</span><div><strong>Tutto in ordine</strong><span class="small">Nessun avviso.</span></div></li>';
   renderRibil(T);
-  renderMosse(T); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
+  renderMosse(T); renderGuida(T); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
 
   const anniOriz = Math.round(mesiOriz()/12);
   $('projTitle').textContent = `A ${S.profilo.pensione} anni: ${eur(scB.anni.at(-1).p50)} con il piano, ${eur(scA.anni.at(-1).p50)} continuando così`;
@@ -1277,8 +1321,82 @@ function start(hot){
   } else { standalone(); }
 }
 
+
+/* ---------- percorso guidato: un passo alla volta ---------- */
+const GLOSS = [
+  ['ETF', 'Un "cestino" che contiene centinaia o migliaia di aziende insieme. Comprandone una quota diventi un po\' proprietario di tutte. Costa pochissimo e riduce il rischio perché non dipendi da una sola azienda.'],
+  ['VWCE', 'Il nome breve dell\'ETF che compra azioni di circa 3.700 aziende di tutto il mondo. È il motore che fa crescere i tuoi soldi nel tempo.'],
+  ['AGGH', 'Il nome breve dell\'ETF che compra obbligazioni di Stati e aziende di tutto il mondo. Sale e scende molto meno delle azioni: è il freno che protegge.'],
+  ['ISIN', 'Il "codice fiscale" di un titolo: 12 lettere e numeri. Se cerchi con l\'ISIN nel broker sei sicuro di comprare proprio quello giusto. INVEST ha sempre il pulsante per copiarlo.'],
+  ['PAC (piano di accumulo)', 'Un acquisto automatico ogni mese della stessa cifra. Lo imposti una volta e poi va da solo, come una bolletta al contrario: invece di pagare, risparmi.'],
+  ['Broker', 'La banca online dove compri e tieni gli investimenti. Il tuo è Trade Republic. Tu dai gli ordini, il broker li esegue.'],
+  ['Regime amministrato', 'Il broker calcola e paga le tasse al posto tuo, quando guadagni. Tu non devi fare niente nella dichiarazione dei redditi.'],
+  ['Azioni', 'Pezzetti di proprietà di un\'azienda. Nel lungo periodo sono ciò che rende di più, ma possono scendere anche molto per qualche anno.'],
+  ['Obbligazioni', 'Prestiti a Stati o aziende, che ti restituiscono i soldi con gli interessi. Rendono meno delle azioni ma sono più tranquille.'],
+  ['BTP', 'Obbligazioni dello Stato italiano. Pagano una cedola, cioè un interesse, ogni sei mesi, e sono tassate solo al 12,5%.'],
+  ['Ordine limite', 'Un ordine in cui decidi il prezzo massimo che vuoi pagare. Se il prezzo è più alto, non compri. Ti protegge dalle sorprese.'],
+  ['Fondo di emergenza', 'Soldi tenuti da parte per gli imprevisti, fuori dagli investimenti. Così non sei mai costretto a vendere quando la borsa è giù.'],
+  ['Ribilanciare', 'Rimettere a posto le percentuali scelte, per esempio 55% azioni e 35% obbligazioni, quando la borsa le ha spostate.'],
+  ['Rendimento', 'Quanto è cresciuto (o sceso) il tuo investimento, in percentuale. Un anno negativo è normale: conta la media di molti anni.'],
+  ['TER', 'Il costo annuo di un ETF, già incluso nel prezzo. VWCE costa lo 0,14%: su 1.000 € sono 1,40 € l\'anno.'],
+  ['Bollo', 'Una tassa dello 0,2% l\'anno sul valore del conto titoli. Il broker la trattiene da solo.'],
+  ['Minusvalenza', 'Una perdita quando vendi a meno di quanto hai pagato. Il broker la ricorda e la usa per farti pagare meno tasse su guadagni futuri, entro 4 anni.'],
+  ['Satellite', 'La piccola parte del portafoglio, al massimo il 5% per titolo, dove puoi tenere singole aziende come NVIDIA. Si apre solo quando hai più di 2.000 €.']
+];
+function fasi(T){
+  const f = S.percorso.fatti, ini = S.diario.some(x => x.ini), pacOk = T.pac.az > 0 && T.pac.obb > 0, sat = T.tot >= 2000;
+  return [
+    {t:'Mettiti al sicuro', d:'Fondo di emergenza: 3 mesi di spese da parte.', ok:!!f.emergenza, quando:'Questa settimana'},
+    {t:'Apri il conto', d:`Conto su ${brk().n}, con le tasse pagate dal broker.`, ok:!!f.regime, quando:'Questa settimana'},
+    {t:'Primo investimento', d:`Versi ${eur(num(S.profilo.iniziale))} e compri i due ETF.`, ok:ini, quando:'Appena il conto è attivo'},
+    {t:'Accendi i piani automatici', d:`${eur(num(S.profilo.budget))} al mese che si investono da soli.`, ok:pacOk, quando:'Subito dopo'},
+    {t:'Ogni mese, 10 minuti', d:'Il giorno 3 apri INVEST, controlli e premi Fatto.', ok:false, sempre:true, quando:'Ogni mese'},
+    {t:'Le singole aziende', d:'Oltre 2.000 € puoi aggiungere al massimo 2 titoli della watchlist.', ok:false, lock:!sat, quando: sat ? 'Ora puoi' : `Quando superi 2.000 € (oggi ${eur(T.tot)})`},
+    {t:'Revisione di gennaio', d:'Una volta l\'anno controlli budget, tasse e costi.', ok:false, sempre:true, quando:'Ogni gennaio'}
+  ];
+}
+function renderGuida(T){
+  const F = fasi(T), fatte = F.filter(x => x.ok).length, base = 4, M = ultimeMosse.filter(m => m.fatto), m = M[0];
+  const att = F.findIndex(x => !x.ok && !x.lock);
+  $('gdBar').style.width = Math.min(100, fatte / base * 100) + '%';
+  $('gdProgTxt').textContent = fatte >= base ? 'La partenza è completata: ora il piano lavora da solo, tu controlli una volta al mese.' : `Partenza: ${fatte} ${fatte === 1 ? 'passo fatto' : 'passi fatti'} su ${base}.`;
+  $('gdMap').innerHTML = F.map((x, i) => `<li class="${x.ok ? 'ok' : i === att ? 'now' : x.lock ? 'lock' : ''}"><span class="dot" aria-hidden="true">${x.ok ? '✓' : i+1}</span><div><b>${esc(x.t)}</b> <span class="small mute">· ${esc(x.ok ? 'Fatto' : i === att ? 'Adesso' : x.quando)}</span><br><span class="small">${esc(x.d)}</span></div></li>`).join('');
+  const card = $('gdCard');
+  if(!m){
+    $('gdKicker').textContent = 'Sei in pari';
+    $('gdTitle').textContent = 'Questo mese non c\'è niente da fare';
+    card.innerHTML = `<p>I tuoi piani automatici stanno investendo da soli. Non serve guardare la borsa ogni giorno: anzi, è meglio di no.</p><ol class="gd-steps"><li><span>Il giorno 3 del prossimo mese apri INVEST: trovi qui il passo successivo.</span></li><li><span>Se vuoi imparare qualcosa, vai su Impara e fai una lezione.</span></li><li><span>Se hai un dubbio, chiedi al tutor nella schermata Aiuto.</span></li></ol><div class="gd-acts"><a class="btn" href="#percorso">Vai alle lezioni</a></div>`;
+    return;
+  }
+  const g = guida(m), idx = ultimeMosse.indexOf(m), sp = (S.passiFatti = S.passiFatti || {})[m.key] || [];
+  $('gdKicker').textContent = `Passo ${Math.min(fatte + 1, base)} · ${MESI[new Date().getMonth()]}`;
+  $('gdTitle').textContent = m.t;
+  const copia = m.copia || g.copia || [], link = g.link || [];
+  card.innerHTML = `<p class="gd-lead">${esc(g.spiega || m.d)}</p>
+    <h4>Cosa fare, un punto alla volta</h4>
+    <ol class="gd-steps">${(g.passi.length ? g.passi : [m.d]).map((x, j) => `<li><label><input type="checkbox" data-gs="${j}" ${sp.includes(j) ? 'checked' : ''}><span>${esc(x.replace(/premi "Fatto"/g, 'premi "Ho finito questo passo"'))}</span></label></li>`).join('')}</ol>
+    ${g.calc ? `<div class="emcalc"><label for="gdSpese">Le tue spese di un mese, in euro</label><input id="gdSpese" inputmode="decimal" placeholder="Per esempio 1500" value="${num(S.profilo.spese) || ''}"><p class="small" id="gdEmOut">${num(S.profilo.spese) ? `Il tuo fondo di emergenza: ${esc(eur(3*num(S.profilo.spese)))}.` : 'Scrivi le spese e ti dico quanto mettere da parte.'}</p></div>` : ''}
+    <p class="small mute">Perché lo facciamo: ${esc(m.perche)}.</p>
+    <div class="gd-acts">${copia.map((c, j) => `<button type="button" class="ghost" data-gcopy="${j}">Copia ${esc(c[0])}</button>`).join('')}${link.map(l => /^https:\/\//.test(l[1]) ? `<a class="btn ghostlink" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>` : '').join('')}</div>
+    <button type="button" class="gd-done" data-gdone="${idx}">Ho finito questo passo</button>
+    <p class="small mute" style="margin-top:8px">${M.length > 1 ? `Dopo questo ti aspettano altre ${M.length - 1} mosse di questo mese.` : 'È l\'ultima mossa di questo mese.'} Hai dubbi? <a href="#tutor">Chiedi al tutor</a>.</p>`;
+  card.dataset.key = m.key;
+}
+$('gdCard').addEventListener('change', e => { const c = e.target.closest('input[data-gs]'); if(!c) return; const k = $('gdCard').dataset.key, j = +c.dataset.gs;
+  S.passiFatti = S.passiFatti || {}; const a = new Set(S.passiFatti[k] || []); c.checked ? a.add(j) : a.delete(j); S.passiFatti[k] = [...a]; queueSave(); });
+$('gdCard').addEventListener('input', e => { if(e.target.id !== 'gdSpese') return; const v = num(e.target.value); S.profilo.spese = v; queueSave();
+  $('gdEmOut').textContent = v > 0 ? `Il tuo fondo di emergenza: ${eur(3*v)}. Tienili su un conto separato, sempre disponibile.` : 'Scrivi le spese e ti dico quanto mettere da parte.'; });
+$('gdCard').addEventListener('click', async e => {
+  const c = e.target.closest('button[data-gcopy]');
+  if(c){ const m = ultimeMosse.find(x => x.key === $('gdCard').dataset.key), v = (m?.copia || guida(m).copia || [])[+c.dataset.gcopy]; if(!v) return; try{ await navigator.clipboard.writeText(v[1]); toast(`Copiato: ${v[1]}. Incollalo nella ricerca del broker.`); }catch(err){ toast(`${v[0]}: ${v[1]}`); } return; }
+  const d = e.target.closest('button[data-gdone]'); if(!d) return; const m = ultimeMosse[+d.dataset.gdone]; if(!m || !m.fatto) return;
+  change(() => m.fatto()); scrollTo(0, 0); toast('Bravo, passo fatto e segnato nel diario. Ecco il prossimo.');
+});
+function renderGloss(){ $('glossList').innerHTML = GLOSS.map(g => `<li><b>${esc(g[0])}</b><span class="small">${esc(g[1])}</span></li>`).join(''); }
+renderGloss();
+
 /* ---------- schermate ---------- */
-const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["sintesi", "Riepilogo"], ["mosse", "Mosse del mese"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Percorso"], ["astuzie", "Astuzie"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["watchlist", "Watchlist"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["installa", "Installa"]]}];
+const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["watchlist", "Watchlist"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["installa", "Installa"]]}];
 const PAGES = VIEWS.flatMap(v => v.s.map(([id, n]) => ({id, n, v:v.id})));
 let curPage = null;
 function vai(id, inner){
@@ -1299,9 +1417,9 @@ function vai(id, inner){
   const on = ci.querySelector('[aria-current]'); if(on) requestAnimationFrame(() => { ci.scrollLeft = on.offsetLeft - (ci.clientWidth - on.offsetWidth) / 2; });
 }
 function daHash(){
-  const id = decodeURIComponent(location.hash.slice(1)); if(!id) return vai((()=>{ try{ return localStorage.getItem('invest-pagina'); }catch(e){ return null; } })() || 'sintesi');
+  const id = decodeURIComponent(location.hash.slice(1)); if(!id) return vai('guida');
   const el = document.getElementById(id), sec = el?.closest('section.band');
-  if(sec && PAGES.some(p => p.id === sec.id)) vai(sec.id, sec.id === id ? null : el); else if(!el) vai('sintesi');
+  if(sec && PAGES.some(p => p.id === sec.id)) vai(sec.id, sec.id === id ? null : el); else if(!el) vai('guida');
 }
 addEventListener('hashchange', daHash);
 function misura(){ const ab = document.querySelector('.appbar'), nv = document.querySelector('nav.links');
