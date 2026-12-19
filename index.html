@@ -202,6 +202,22 @@ th{font-weight:600;border-bottom:1px solid var(--line)}
 .install li{margin-bottom:6px}
 @media (prefers-reduced-motion:no-preference){.seg,.track div{transition:width .35s ease}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+
+/* schermate: una sezione alla volta, niente pagina lunga */
+.vh{display:none!important}
+.chips{position:sticky;top:calc(var(--abh,57px) + var(--nvh,0px));z-index:4;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.chips .in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+.chips .in::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;background:var(--panel);color:var(--mute);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.chips a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.chips.solo{display:none}
+nav.links a[aria-current=page]{color:var(--ink);border-bottom-color:#f26b1d}
+.tabbar a[aria-current=page]{color:#f26b1d}
+.pager{display:flex;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px) 24px}
+.pager a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.pager a[hidden]{visibility:hidden;display:flex}
+main.view{min-height:calc(100dvh - 200px)}
+@media(max-width:760px){.tabbar{grid-template-columns:repeat(6,1fr)}.tabbar a{font-size:11px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -218,15 +234,10 @@ th{font-weight:600;border-bottom:1px solid var(--line)}
   </div>
 </header>
 
-<nav class="links" aria-label="Sezioni"><div class="scroll"><a href="#mosse">Mosse del mese</a><a href="#percorso">Percorso</a><a href="#posizioni">Portafoglio</a><a href="#avvisi">Avvisi</a><a href="#proiezione">Proiezione</a><a href="#costi">Costi</a><a href="#stress">Stress test</a><a href="#astuzie">Astuzie</a><a href="#watchlist">Watchlist</a><a href="#diario">Diario</a><a href="#tutor">Tutor</a><a href="#installa">Installa</a></div></nav>
-
-<nav class="tabbar" aria-label="Navigazione rapida">
-  <a href="#mosse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" /></svg>Mosse</a>
-  <a href="#percorso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h4l3-7 3 4 6-10" /></svg>Percorso</a>
-  <a href="#posizioni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg>Portafoglio</a>
-  <a href="#watchlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Watchlist</a>
-  <a href="#tutor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Tutor</a>
-</nav>
+<nav class="links" aria-label="Schermate"><div class="scroll"><a href="#sintesi" data-v="oggi">Oggi</a><a href="#percorso" data-v="impara">Impara</a><a href="#posizioni" data-v="port">Portafoglio</a><a href="#proiezione" data-v="analisi">Analisi</a><a href="#watchlist" data-v="mercati">Mercati</a><a href="#tutor" data-v="aiuto">Aiuto</a></div></nav>
+<nav class="tabbar" aria-label="Schermate"><a href="#sintesi" data-v="oggi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" /></svg>Oggi</a><a href="#percorso" data-v="impara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h4l3-7 3 4 6-10" /></svg>Impara</a><a href="#posizioni" data-v="port"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg>Portafoglio</a><a href="#proiezione" data-v="analisi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analisi</a><a href="#watchlist" data-v="mercati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Mercati</a><a href="#tutor" data-v="aiuto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Aiuto</a></nav>
+<div class="chips" id="chips"><div class="in" id="chipsIn"></div></div>
+<main class="view" id="view">
 
 <section class="band" id="sintesi">
   <div class="wrap" id="feedBox" hidden style="margin-bottom:12px;padding:12px 16px;border-left:4px solid #f26b1d;background:var(--panel);border-radius:6px"><p style="margin:0" id="feedTxt"></p><p class="small mute" style="margin:4px 0 0" id="feedDate"></p></div>
@@ -483,6 +494,8 @@ th{font-weight:600;border-bottom:1px solid var(--line)}
   </div>
 </section>
 
+</main>
+<div class="pager" id="pager"><a href="#" id="pgPrev">Indietro</a><a href="#" id="pgNext">Avanti</a></div>
 <footer class="band foot">
   <div class="wrap">
     <h3>Ipotesi usate</h3>
@@ -1224,6 +1237,45 @@ function start(hot){
     window.claude.use('sample').then(s => { sampleFn = s; if(!s){ $('askAi').style.display='none'; $('tutorForm').style.display='none'; $('wNews').style.display='none'; $('tutorHint').textContent='Il tutor si attiva quando apri la pagina su claude.ai.'; $('aiHint').textContent = 'L\'analisi di Claude si attiva quando apri la pagina su claude.ai.'; } });
   } else { standalone(); }
 }
+
+/* ---------- schermate ---------- */
+const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["sintesi", "Riepilogo"], ["mosse", "Mosse del mese"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Percorso"], ["astuzie", "Astuzie"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["watchlist", "Watchlist"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["installa", "Installa"]]}];
+const PAGES = VIEWS.flatMap(v => v.s.map(([id, n]) => ({id, n, v:v.id})));
+let curPage = null;
+function vai(id, inner){
+  const pg = PAGES.find(p => p.id === id) || PAGES[0], v = VIEWS.find(x => x.id === pg.v);
+  PAGES.forEach(p => document.getElementById(p.id)?.classList.toggle('vh', p.id !== pg.id));
+  document.querySelector('footer.foot')?.classList.toggle('vh', pg.v !== 'analisi');
+  document.querySelectorAll('nav.links a, .tabbar a').forEach(a => a.dataset.v === pg.v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const ci = $('chipsIn'); ci.replaceChildren(...v.s.map(([sid, n]) => { const a = document.createElement('a'); a.href = '#' + sid; a.textContent = n; if(sid === pg.id) a.setAttribute('aria-current', 'page'); return a; }));
+  $('chips').classList.toggle('solo', v.s.length < 2);
+  const k = PAGES.indexOf(pg), pv = PAGES[k-1], nx = PAGES[k+1];
+  $('pgPrev').hidden = !pv; $('pgNext').hidden = !nx;
+  if(pv){ $('pgPrev').href = '#' + pv.id; $('pgPrev').textContent = '‹ ' + pv.n; }
+  if(nx){ $('pgNext').href = '#' + nx.id; $('pgNext').textContent = nx.n + ' ›'; }
+  const changed = curPage !== pg.id; curPage = pg.id;
+  try{ localStorage.setItem('invest-pagina', pg.id); }catch(e){}
+  if(pg.id === 'proiezione' && changed){ try{ render(); }catch(e){} }
+  if(inner){ requestAnimationFrame(() => inner.scrollIntoView({block:'start'})); } else if(changed){ scrollTo(0, 0); }
+  const on = ci.querySelector('[aria-current]'); if(on) requestAnimationFrame(() => { ci.scrollLeft = on.offsetLeft - (ci.clientWidth - on.offsetWidth) / 2; });
+}
+function daHash(){
+  const id = decodeURIComponent(location.hash.slice(1)); if(!id) return vai((()=>{ try{ return localStorage.getItem('invest-pagina'); }catch(e){ return null; } })() || 'sintesi');
+  const el = document.getElementById(id), sec = el?.closest('section.band');
+  if(sec && PAGES.some(p => p.id === sec.id)) vai(sec.id, sec.id === id ? null : el); else if(!el) vai('sintesi');
+}
+addEventListener('hashchange', daHash);
+function misura(){ const ab = document.querySelector('.appbar'), nv = document.querySelector('nav.links');
+  document.documentElement.style.setProperty('--abh', (ab?.offsetHeight || 57) + 'px');
+  document.documentElement.style.setProperty('--nvh', (nv && getComputedStyle(nv).display !== 'none' ? nv.offsetHeight : 0) + 'px'); }
+addEventListener('resize', misura);
+let tx = null, ty = 0;
+$('view').addEventListener('touchstart', e => { const t = e.target; if(t.closest('input,textarea,select,.scroll,svg,table,.seg-ctl')){ tx = null; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+$('view').addEventListener('touchend', e => { if(tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+  if(Math.abs(dx) < 70 || Math.abs(dy) > 50) return; const k = PAGES.findIndex(p => p.id === curPage), to = PAGES[k + (dx < 0 ? 1 : -1)]; if(to) location.hash = to.id; }, {passive:true});
+try{ history.scrollRestoration = 'manual'; }catch(e){}
+misura(); daHash();
+addEventListener('load', () => { const id = location.hash.slice(1); if(!id || PAGES.some(p => p.id === id)) setTimeout(() => scrollTo(0, 0), 0); misura(); });
 /* ---------- versione autonoma (app installata) ---------- */
 let FEED = null;
 const CLAUDE_URL = 'https://claude.ai/new?q=';
