@@ -218,6 +218,13 @@ nav.links a[aria-current=page]{color:var(--ink);border-bottom-color:#f26b1d}
 .pager a[hidden]{visibility:hidden;display:flex}
 main.view{min-height:calc(100dvh - 200px)}
 @media(max-width:760px){.tabbar{grid-template-columns:repeat(6,1fr)}.tabbar a{font-size:11px}}
+.guide{margin:10px 0 4px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg)}
+.guide summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:15px;color:light-dark(#b8460a,#ff9a5c);list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::before{content:'+';display:inline-flex;justify-content:center;width:22px;font-size:20px;margin-right:6px}
+.guide[open] summary::before{content:'–'}
+.guide ol{padding-left:22px;margin:4px 0 12px}.guide li{margin-bottom:6px}
+.emcalc{margin:0 0 12px}.emcalc input{max-width:220px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -891,12 +898,40 @@ function splitCore(importo, nuovo){
   return out;
 }
 const BROKER = {
-  tr:{n:'Trade Republic', url:'https://app.traderepublic.com/', pac:'Nell\'app cerca l\'ISIN, apri il titolo, scegli "Piano di accumulo", importo, frequenza mensile e il giorno 2 o 16. Gratuito.'},
-  directa:{n:'Directa', url:'https://www.directa.it/', pac:'Nella piattaforma vai su PAC ETF, cerca l\'ISIN e verifica che sia nella lista a commissioni zero; imposta importo e giorno del mese.'},
-  fineco:{n:'Fineco', url:'https://finecobank.com/it/', pac:'Nella sezione PAC cerca l\'ISIN e imposta importo e giorno. Attenzione: fuori dalle promozioni costa 2,95 € a rata, cioè il 3% su 100 €.'},
+  tr:{n:'Trade Republic', url:'https://app.traderepublic.com/', sito:'https://traderepublic.com/it-it', play:'https://play.google.com/store/apps/details?id=de.traderepublic.app', ios:'https://apps.apple.com/it/app/trade-republic/id1410703839', pac:'Nell\'app cerca l\'ISIN, apri il titolo, scegli "Piano di accumulo", importo, frequenza mensile e il giorno 2 o 16. Gratuito.'},
+  directa:{n:'Directa', url:'https://www.directa.it/', sito:'https://www.directa.it/', pac:'Nella piattaforma vai su PAC ETF, cerca l\'ISIN e verifica che sia nella lista a commissioni zero; imposta importo e giorno del mese.'},
+  fineco:{n:'Fineco', url:'https://finecobank.com/it/', sito:'https://finecobank.com/it/', pac:'Nella sezione PAC cerca l\'ISIN e imposta importo e giorno. Attenzione: fuori dalle promozioni costa 2,95 € a rata, cioè il 3% su 100 €.'},
   altro:{n:'il tuo broker', pac:'Cerca l\'ISIN, crea un piano di accumulo mensile e controlla che sia senza commissioni.'}
 };
 const brk = () => BROKER[S.profilo.broker] || BROKER.altro;
+/* spiegazione passo per passo di ogni mossa, con i pulsanti giusti */
+function guida(m){
+  const b = brk(), apri = b.url ? [[`Apri ${b.n}`, b.url]] : [], k = m.key, tr = S.profilo.broker === 'tr' || !S.profilo.broker;
+  const orario = 'Fallo con la borsa aperta, tra le 9:15 e le 17:15, e usa un ordine "limite" con un prezzo vicino all\'ultimo: così non paghi più del giusto.';
+  if(k === 'emergenza') return {calc:true, spiega:'Il fondo di emergenza sono soldi tenuti da parte per gli imprevisti: l\'auto da riparare, la caldaia, una spesa medica, un mese con meno entrate. Serve a non dover mai vendere gli investimenti nel momento sbagliato, per esempio durante un crollo della borsa. Non si investe: deve essere sempre disponibile.',
+    passi:['Somma le spese di un mese normale: affitto o mutuo, bollette, spesa, auto, assicurazioni, rate.', 'Moltiplica per 3: è il tuo obiettivo. Puoi usare il calcolo qui sotto.', 'Tieni questa cifra su un conto separato da quello di tutti i giorni, prelevabile subito: un secondo conto o un conto deposito senza vincoli.', 'Se oggi non hai tutta la cifra, metti da parte un importo fisso ogni mese finché la raggiungi.', 'Quando hai la cifra completa premi "Fatto": l\'autopilota passa al passo successivo.'], link:[]};
+  if(k === 'regime') return {spiega:`Il conto titoli è il conto dove compri e tieni gli ETF. Con il regime amministrato è il broker a calcolare e versare le tasse al posto tuo: non devi fare nulla nella dichiarazione dei redditi. ${tr ? 'Trade Republic è una banca tedesca vigilata, con IBAN italiano e regime amministrato automatico per chi risiede in Italia.' : ''}`,
+    passi: tr ? ['Scarica l\'app ufficiale con il pulsante del tuo telefono qui sotto (Play Store per Android, App Store per iPhone), oppure apri il sito ufficiale.', 'Registrati con il numero di cellulare e scegli il codice PIN. Il PIN è solo tuo: non dirlo a nessuno, neanche a chi dice di chiamare da Trade Republic.', 'Inserisci i dati personali e il codice fiscale, poi fotografa la carta d\'identità o il passaporto e fai la verifica con il selfie.', 'Rispondi con sincerità alle domande sulla tua esperienza di investimento.', 'Controlla nel profilo, alla voce sulle tasse, che il regime sia "amministrato".', 'Quando il conto è attivo premi "Fatto".']
+      : ['Apri il sito ufficiale del broker digitando tu l\'indirizzo, mai da link ricevuti per messaggio.', 'Richiedi il conto titoli con documento e codice fiscale.', 'Scegli il regime amministrato.', 'Quando il conto è attivo premi "Fatto".'],
+    link: (() => { const ua = navigator.userAgent, and = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua); return [!ios && b.play && ['Scarica da Play Store', b.play], !and && b.ios && ['Scarica da App Store', b.ios], b.sito && ['Sito ufficiale', b.sito]].filter(Boolean); })()};
+  if(k === 'iniziale') return {spiega:'Ora porti il capitale sul conto e lo investi subito, diviso tra la parte che cresce (azioni di tutto il mondo) e la parte che protegge (obbligazioni). Investire tutto subito, in media, rende più che aspettare il momento giusto.',
+    passi:[`Nell'app di ${b.n} apri la sezione per depositare denaro e copia il tuo IBAN${tr ? ' (è italiano e intestato a te)' : ''}.`, 'Dalla tua banca fai un bonifico a quell\'IBAN, intestato a te. Arriva in 1-2 giorni lavorativi.', `Quando i soldi sono arrivati, cerca l'ISIN di ${STR.az.nome} (pulsante "Copia" qui sotto), premi Acquista e inserisci l'importo indicato. Poi fai lo stesso con ${STR.obb.nome}.`, orario, 'Premi "Fatto": INVEST crea da solo le posizioni nel portafoglio.'], link:apri,
+    copia:[['ISIN ' + STR.az.nome, STR.az.isin], ['ISIN ' + STR.obb.nome, STR.obb.isin]]};
+  if(k.startsWith('pac-')) return {spiega:'Il PAC, piano di accumulo, è un acquisto automatico ogni mese: il broker compra da solo la stessa cifra. Così compri sia quando costa poco sia quando costa tanto, e non devi mai scegliere il momento.',
+    passi: k.startsWith('pac-liq') ? ['Nella tua banca imposta un bonifico automatico mensile verso l\'IBAN del broker, dell\'importo indicato.', 'Questa liquidità resta sul conto e, quando arriva a 1.000 €, l\'autopilota ti dice di comprare BTP.', 'Premi "Fatto".']
+      : ['Apri l\'app del broker e cerca l\'ISIN (pulsante "Copia" qui sotto).', `Apri lo strumento e scegli "Piano di accumulo"${tr ? ' (a volte chiamato "Piano di risparmio")' : ''}.`, `Imposta l'importo indicato, frequenza mensile e il giorno${tr ? ' (2 o 16 del mese)' : ''}.`, 'Controlla che sia senza commissioni e conferma.', 'Ricorda di avere i soldi sul conto prima del giorno del piano, oppure collega il pagamento automatico.', 'Premi "Fatto".'], link:apri};
+  if(k.startsWith('stop-')) return {spiega:'Mettere in pausa non vuol dire vendere: smetti solo di comprare ancora quel titolo, perché pesa già più del limite. I nuovi soldi vanno negli ETF.',
+    passi:['Apri l\'app del broker e vai ai tuoi piani di accumulo.', 'Apri il piano su quel titolo e scegli "Metti in pausa" o "Elimina piano". I titoli che hai già restano tuoi.', 'Premi "Fatto".'], link:apri};
+  if(k.startsWith('vendi-')) return {spiega:'Vendere una parte alla volta, una tranche al mese, riduce il rischio di vendere nel giorno sbagliato. Il ricavato va subito negli ETF, così il portafoglio torna in equilibrio.',
+    passi:['Apri il titolo nell\'app del broker e premi Vendi.', 'Scegli ordine limite e inserisci l\'importo indicato.', orario, 'Con il ricavato compra subito gli ETF indicati, con le stesse regole.', 'Premi "Fatto": INVEST aggiorna le posizioni e il diario.'], link:apri};
+  if(k.startsWith('btp-')) return {spiega:'I BTP sono prestiti allo Stato italiano: pagano una cedola fissa e restituiscono il capitale alla scadenza. Sono tassati solo al 12,5% e danno stabilità al portafoglio. I BTP€i proteggono anche dall\'inflazione.',
+    passi:['Apri l\'app del broker e cerca il BTP per ISIN o per scadenza (2033-2039).', 'Premi Acquista, scegli tagli da 1.000 € e ordine limite.', orario, 'Fai lo stesso con il BTP€i per un terzo dell\'importo.', 'Premi "Fatto".'], link:apri, copia:[['ISIN BTP€i', 'IT0003745541']]};
+  if(k.startsWith('rib-')) return {spiega:'Ribilanciare vuol dire riportare il portafoglio alle percentuali scelte: si vende un po\' di ciò che è salito e si compra ciò che è sceso. È il modo più semplice per comprare basso e vendere alto.',
+    passi:['Apri l\'app del broker e vendi l\'importo indicato della parte in eccesso, con ordine limite.', 'Con il ricavato compra la parte che manca.', orario, 'Premi "Fatto".'], link:apri};
+  if(k.startsWith('rev-')) return {spiega:'Una volta l\'anno si controlla che il piano sia ancora giusto per te. Il resto dell\'anno non serve guardare la borsa ogni giorno.',
+    passi:['In INVEST, nella scheda Profilo, aggiorna budget mensile ed età di pensione.', 'Nell\'app del broker scarica il rendiconto fiscale dell\'anno: controlla tasse pagate e minusvalenze da recuperare.', 'Controlla in Costi che ETF e broker siano ancora i più convenienti.', 'Premi "Fatto".'], link:apri};
+  return {spiega:'', passi:[], link:apri};
+}
 function mosse(T){
   const M = [], tg = target(), mk = meseKey(), fatti = S.percorso.fatti, a = S.auto;
   if(!fatti.emergenza) M.push({key:'emergenza', pre:true, t:'Completa il fondo di emergenza', d:'Tre mesi di spese su un conto separato, prima di aumentare gli investimenti.', perche:'passo 1 del percorso', fatto:() => { S.percorso.fatti.emergenza = oggi(); log('Fondo di emergenza completato', null); }});
@@ -946,8 +981,10 @@ function renderMosse(T){
   const d = new Date(), M = mosse(T); ultimeMosse = M;
   $('mosseTitle').textContent = `Le mosse di ${MESI[d.getMonth()]}`;
   const fatteMese = S.diario.filter(x => x.d.startsWith(meseKey()));
-  $('moves').innerHTML = M.map((m,i) => `<li class="move ${m.pre?'pre':''}"><span class="n">${i+1}</span><div><h3>${esc(m.t)}</h3><p class="small" style="margin:4px 0 0">${esc(m.d)}</p><p class="why">Perché: ${esc(m.perche)}.</p>
-    ${m.fatto ? `<div class="acts">${(m.copia||[]).map((c,j) => `<button type="button" class="ghost" data-copy="${i}-${j}">Copia ${esc(c[0])}</button>`).join('')}${!m.pre && brk().url ? `<a class="btn ghostlink" href="${brk().url}">Apri ${esc(brk().n)}</a>` : ''}<button type="button" data-done="${i}">Fatto${m.pre?'':', aggiorna il portafoglio'}</button></div>` : ''}</div></li>`).join('')
+  $('moves').innerHTML = M.map((m,i) => `<li class="move ${m.pre?'pre':''}"><span class="n">${i+1}</span><div><h3>${esc(m.t)}</h3><p class="small" style="margin:4px 0 0">${esc(m.d)}</p><p class="why">Perché: ${esc(m.perche)}.</p>${(() => { const g = guida(m); m.copia = m.copia || g.copia; m.link = g.link; if(!g.spiega && !g.passi.length) return '';
+      return `<details class="guide"${i === 0 ? ' open' : ''}><summary>Cosa vuol dire e cosa devo fare</summary>${g.spiega ? `<p class="small">${esc(g.spiega)}</p>` : ''}<ol class="small">${g.passi.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      ${g.calc ? `<div class="emcalc"><label for="emSpese">Le tue spese di un mese, in euro</label><input id="emSpese" inputmode="decimal" placeholder="Per esempio 1500" value="${num(S.profilo.spese) || ''}"><p class="small" id="emOut">${num(S.profilo.spese) ? `Obiettivo del fondo: ${esc(eur(3*num(S.profilo.spese)))}.` : 'Scrivi le spese e ti dico l\'obiettivo.'}</p></div>` : ''}</details>`; })()}
+    ${m.fatto ? `<div class="acts">${(m.copia||[]).map((c,j) => `<button type="button" class="ghost" data-copy="${i}-${j}">Copia ${esc(c[0])}</button>`).join('')}${(m.link||[]).map(l => /^https:\/\//.test(l[1]) ? `<a class="btn ghostlink" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>` : '').join('')}<button type="button" data-done="${i}">Fatto${m.pre?'':', aggiorna il portafoglio'}</button></div>` : ''}</div></li>`).join('')
     || `<li class="move"><span class="n">✓</span><div><h3>Nessuna mossa da fare questo mese</h3><p class="small">I PAC stanno lavorando secondo le regole. Prossimo controllo: primo weekend di ${MESI[(d.getMonth()+1)%12]}. Aggiorna i valori dal broker e torna qui.</p></div></li>`;
   if(fatteMese.length) $('moves').insertAdjacentHTML('beforeend', `<li class="small mute" style="padding:4px 0">Già fatte questo mese: ${fatteMese.map(x=>esc(x.t)).join('; ')}.</li>`);
 }
@@ -955,6 +992,8 @@ $('moves').addEventListener('click', async e => { const c = e.target.closest('bu
   if(c){ const [i,j] = c.dataset.copy.split('-').map(Number), v = ultimeMosse[i]?.copia?.[j]; if(!v) return; try{ await navigator.clipboard.writeText(v[1]); toast(`Copiato: ${v[1]}`); }catch(err){ toast(`${v[0]}: ${v[1]}`); } return; }
   const b = e.target.closest('button[data-done]'); if(!b) return; const m = ultimeMosse[+b.dataset.done]; if(!m || !m.fatto) return;
   change(() => m.fatto()); toast('Mossa registrata nel diario. Puoi annullarla con "Annulla".'); });
+$('moves').addEventListener('input', e => { if(e.target.id !== 'emSpese') return; const v = num(e.target.value); S.profilo.spese = v; queueSave();
+  $('emOut').textContent = v > 0 ? `Obiettivo del fondo: ${eur(3*v)}. Tienili su un conto separato, sempre disponibile.` : 'Scrivi le spese e ti dico l\'obiettivo.'; });
 $('copyMoves').addEventListener('click', async () => {
   const txt = `Mosse di ${MESI[new Date().getMonth()]}\n` + ultimeMosse.filter(m=>m.fatto).map((m,i)=>`${i+1}. ${m.t}\n   ${m.d}`).join('\n');
   try{ await navigator.clipboard.writeText(txt); toast('Lista copiata.'); }catch(err){ toast('Copia non riuscita in questa vista.'); }
