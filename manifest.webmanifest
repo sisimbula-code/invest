@@ -1,0 +1,23 @@
+{
+  "name": "INVEST",
+  "short_name": "INVEST",
+  "description": "Il tuo piano di investimento guidato: mosse del mese, percorso, simulazioni.",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#f26b1d",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Mosse del mese", "url": "./#mosse", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Le mie posizioni", "url": "./#posizioni", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
