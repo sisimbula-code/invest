@@ -250,6 +250,28 @@ main.view{min-height:calc(100dvh - 200px)}
 .gd-map li.lock{opacity:.7}
 .gloss{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
 .gloss li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+
+.hero-card{background:linear-gradient(135deg,#0b4f8a 0%,#0a2f57 70%,#101418 100%);color:#fff;border-radius:20px;padding:20px 20px 16px;margin:0 0 20px;box-shadow:0 10px 30px rgba(11,79,138,.25)}
+.hc-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;opacity:.9}
+.hc-pill{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 10px;font-size:13px}
+.hc-val{font-size:clamp(36px,9vw,48px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.hc-sub{font-size:14px;opacity:.85}
+.spark{display:block;width:100%;height:56px;margin:10px 0 4px}
+.hc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
+.hc-grid span{display:block;font-size:12px;opacity:.8}
+.hc-grid b{font-size:20px;font-weight:800;color:#ffd84a}.hc-grid b small{font-size:12px;color:#fff;opacity:.8;font-weight:600}
+.ladder-meter{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--mute);margin:8px 0 14px}
+.ladder-meter i{flex:1;height:8px;border-radius:999px;background:linear-gradient(90deg,#0f8a5f,#3aa36b,#257de0,#0b4f8a,#f2a01d,#d9480f)}
+.ladder{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.rung{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);border-left:6px solid var(--lc)}
+.rung.l1{--lc:#0f8a5f}.rung.l2{--lc:#3aa36b}.rung.l3{--lc:#257de0}.rung.l4{--lc:#0b4f8a}.rung.l5{--lc:#f2a01d}.rung.l6{--lc:#d9480f}
+.rung-h{display:flex;gap:12px;align-items:center}
+.rung-h b{display:block;font-size:17px}
+.rung .lv{flex:none;width:44px;height:44px;border-radius:12px;background:var(--lc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.rung.l5 .lv{color:#101418}
+.rung .lv small{font-size:11px;opacity:.85;margin-left:1px}
+.rung-d{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:10px 0}
+.rung-d dt{font-size:12px;color:var(--mute);font-weight:600}.rung-d dd{margin:0;font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -273,6 +295,7 @@ main.view{min-height:calc(100dvh - 200px)}
 
 <section class="band" id="guida">
   <div class="wrap gd">
+    <div class="hero-card" id="heroCard"></div>
     <p class="gd-kicker" id="gdKicker">Il tuo percorso</p>
     <h2 class="gd-title" id="gdTitle">Il tuo prossimo passo</h2>
     <div class="gd-prog" aria-hidden="true"><div id="gdBar"></div></div>
@@ -465,6 +488,15 @@ main.view{min-height:calc(100dvh - 200px)}
   </div>
 </section>
 
+<section class="band" id="scala">
+  <div class="wrap">
+    <h2>La scala del rischio</h2>
+    <p class="mute">Tutte le strade per investire, dalla più tranquilla alla più rischiosa. Più sali, più puoi guadagnare ma anche perdere. Per ogni gradino trovi quanto può pesare al massimo nel tuo portafoglio con il profilo moderato.</p>
+    <div class="ladder-meter" aria-hidden="true"><span>Più sicuro</span><i></i><span>Più rischioso</span></div>
+    <ol class="ladder" id="ladder"></ol>
+    <p class="small mute">Rendimenti e cadute sono storici o stime di lungo periodo, non promesse. Costi (TER) da verificare su justETF prima di comprare. I gradini 5 e 6 si usano solo dentro il satellite, che si apre sopra i 2.000 €.</p>
+  </div>
+</section>
 <section class="band panel" id="watchlist">
   <div class="wrap">
     <div class="bar-row"><h2>Watchlist del satellite</h2><button class="ghost" id="wNews">Aggiorna con le notizie</button></div>
@@ -781,7 +813,7 @@ function render(){
   const A = avvisi(T), ICON = {alta:'!',media:'!',info:'i'};
   $('alerts').innerHTML = A.map(a => `<li class="lv-${a[0]}"><span class="ic" aria-label="${a[0]==='alta'?'Importante':a[0]==='media'?'Attenzione':'Informazione'}">${ICON[a[0]]}</span><div><strong>${esc(a[1])}</strong><span class="small">${esc(a[2])}</span></div></li>`).join('') || '<li class="lv-info"><span class="ic">i</span><div><strong>Tutto in ordine</strong><span class="small">Nessun avviso.</span></div></li>';
   renderRibil(T);
-  renderMosse(T); renderGuida(T); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
+  renderMosse(T); renderGuida(T); renderHero(T); renderScala(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
 
   const anniOriz = Math.round(mesiOriz()/12);
   $('projTitle').textContent = `A ${S.profilo.pensione} anni: ${eur(scB.anni.at(-1).p50)} con il piano, ${eur(scA.anni.at(-1).p50)} continuando così`;
@@ -953,7 +985,7 @@ function guida(m){
   const b = brk(), apri = b.url ? [[`Apri ${b.n}`, b.url]] : [], k = m.key, tr = S.profilo.broker === 'tr' || !S.profilo.broker;
   const orario = 'Fallo con la borsa aperta, tra le 9:15 e le 17:15, e usa un ordine "limite" con un prezzo vicino all\'ultimo: così non paghi più del giusto.';
   if(k === 'emergenza') return {calc:true, spiega:'Il fondo di emergenza sono soldi tenuti da parte per gli imprevisti: l\'auto da riparare, la caldaia, una spesa medica, un mese con meno entrate. Serve a non dover mai vendere gli investimenti nel momento sbagliato, per esempio durante un crollo della borsa. Non si investe: deve essere sempre disponibile.',
-    passi:['Somma le spese di un mese normale: affitto o mutuo, bollette, spesa, auto, assicurazioni, rate.', 'Moltiplica per 3: è il tuo obiettivo. Puoi usare il calcolo qui sotto.', 'Tieni questa cifra su un conto separato da quello di tutti i giorni, prelevabile subito: un secondo conto o un conto deposito senza vincoli.', 'Se oggi non hai tutta la cifra, metti da parte un importo fisso ogni mese finché la raggiungi.', 'Quando hai la cifra completa premi "Fatto": l\'autopilota passa al passo successivo.'], link:[]};
+    passi:['Somma le spese di un mese normale: affitto o mutuo, bollette, spesa, auto, assicurazioni, rate.', 'Moltiplica per 3: è il tuo obiettivo. Puoi usare il calcolo qui sotto.', 'Tieni questa cifra separata dai soldi di tutti i giorni e prelevabile subito. Un\'ottima soluzione è la liquidità del conto Trade Republic: per i nuovi clienti rende il 4% lordo fino a 20.000 € fino al 1° marzo 2027, poi il 2,5%, ed è protetta fino a 100.000 €. Basta non investirla.', 'Se oggi non hai tutta la cifra, metti da parte un importo fisso ogni mese finché la raggiungi.', 'Quando hai la cifra completa premi "Fatto": l\'autopilota passa al passo successivo.'], link:[]};
   if(k === 'regime') return {spiega:`Il conto titoli è il conto dove compri e tieni gli ETF. Con il regime amministrato è il broker a calcolare e versare le tasse al posto tuo: non devi fare nulla nella dichiarazione dei redditi. ${tr ? 'Trade Republic è una banca tedesca vigilata, con IBAN italiano e regime amministrato automatico per chi risiede in Italia.' : ''}`,
     passi: tr ? ['Scarica l\'app ufficiale con il pulsante del tuo telefono qui sotto (Play Store per Android, App Store per iPhone), oppure apri il sito ufficiale.', 'Registrati con il numero di cellulare e scegli il codice PIN. Il PIN è solo tuo: non dirlo a nessuno, neanche a chi dice di chiamare da Trade Republic.', 'Inserisci i dati personali e il codice fiscale, poi fotografa la carta d\'identità o il passaporto e fai la verifica con il selfie.', 'Rispondi con sincerità alle domande sulla tua esperienza di investimento.', 'Controlla nel profilo, alla voce sulle tasse, che il regime sia "amministrato".', 'Quando il conto è attivo premi "Fatto".']
       : ['Apri il sito ufficiale del broker digitando tu l\'indirizzo, mai da link ricevuti per messaggio.', 'Richiedi il conto titoli con documento e codice fiscale.', 'Scegli il regime amministrato.', 'Quando il conto è attivo premi "Fatto".'],
@@ -1322,6 +1354,53 @@ function start(hot){
 }
 
 
+
+/* ---------- scala del rischio ---------- */
+const SCALA = [
+  {liv:1, n:'Liquidità che rende', es:'Conto Trade Republic', isin:'', ter:'gratis', r:'4% lordo fino al 1/3/2027 (nuovi clienti, fino a 20.000 €), poi 2,5%', giu:'Nessuna perdita: garantita fino a 100.000 €', max:'Il fondo di emergenza e la liquidità in attesa dei BTP', cosa:'I soldi restano sul conto e maturano interessi ogni mese. È il posto giusto per il fondo di emergenza.', sat:false, fonte:'https://www.finanzadigitale.com/news/trade-republic-interessi-4-percento/'},
+  {liv:2, n:'Titoli di Stato italiani', es:'BTP a tasso fisso e BTP€i', isin:'IT0003745541', ter:'nessuno', r:'Circa 4,2% l\'anno sul decennale (dicembre 2026), tassato solo al 12,5%', giu:'Se li tieni fino alla scadenza riprendi tutto il capitale', max:'Fino a metà della parte obbligazionaria', cosa:'Presti soldi allo Stato, che ti paga una cedola ogni sei mesi e alla scadenza ti restituisce il capitale.', sat:false, fonte:'https://www.milanofinanza.it/news/bce-alza-tassi-come-atteso-202612171625195262'},
+  {liv:3, n:'Obbligazioni mondiali', es:'AGGH, iShares Global Aggregate', isin:'IE00BDBRDM35', ter:'0,10%', r:'Circa 3% l\'anno nel lungo periodo', giu:'Fino a -15% (anno 2022)', max:'35% insieme ai BTP (la parte stabile)', cosa:'Migliaia di prestiti a Stati e aziende di tutto il mondo in un solo ETF. È il freno del portafoglio.', sat:false},
+  {liv:4, n:'Azioni di tutto il mondo', es:'VWCE, Vanguard FTSE All-World', isin:'IE00BK5BQT80', ter:'0,14%', r:'Circa 6-7% l\'anno nel lungo periodo', giu:'Fino a -50% (crisi del 2008), poi recuperato in circa 5 anni', max:'55% (il motore del portafoglio)', cosa:'Circa 3.700 aziende di 50 Paesi in un solo ETF: Stati Uniti, Europa, Giappone, Paesi emergenti.', sat:false},
+  {liv:5, n:'Oro', es:'Invesco Physical Gold', isin:'IE00B579F325', ter:'0,12%', r:'Nessuna cedola; +113% in 5 anni ma -8% nell\'ultimo anno', giu:'Fino a -45% (anni 1980-2001)', max:'Massimo 5%, dentro il satellite', cosa:'Oro fisico custodito in caveau. Spesso sale quando le borse scendono, per questo diversifica.', sat:true},
+  {liv:5, n:'Paesi emergenti', es:'iShares Core MSCI EM IMI', isin:'IE00BKM4GZ66', ter:'0,18%', r:'Circa 7% l\'anno nel lungo periodo, con più oscillazioni; +20% nell\'ultimo anno', giu:'Fino a -60% (2008)', max:'Massimo 5% in più, dentro il satellite (VWCE ne contiene già circa il 10%)', cosa:'Aziende di Cina, India, Taiwan, Brasile e altri Paesi che crescono in fretta.', sat:true},
+  {liv:5, n:'Piccole aziende mondiali', es:'SPDR MSCI World Small Cap', isin:'IE00BCBJG560', ter:'0,45%', r:'Circa 7% l\'anno nel lungo periodo, con più oscillazioni', giu:'Fino a -55% (2008)', max:'Massimo 5%, dentro il satellite', cosa:'Migliaia di aziende piccole e medie, che possono crescere più delle grandi.', sat:true},
+  {liv:6, n:'Semiconduttori', es:'VanEck Semiconductor', isin:'IE00BMC38736', ter:'0,35%', r:'Molto alto negli ultimi anni, ma non è detto che continui', giu:'Fino a -45% (2022)', max:'Massimo 3%, dentro il satellite', cosa:'Le 25 maggiori aziende di chip, tra cui NVIDIA, TSMC e ASML: il cuore dell\'intelligenza artificiale.', sat:true},
+  {liv:6, n:'Singole azioni', es:'Watchlist: NVIDIA, ASML, Microsoft…', isin:'', ter:'1 € a ordine', r:'Da -100% a molte volte il capitale', giu:'Una singola azienda può perdere quasi tutto', max:'Massimo 5% per titolo e 2 titoli', cosa:'Diventi socio di una sola azienda. Guadagni o perdi molto più di un ETF.', sat:true, link:'#watchlist'},
+  {liv:6, n:'Bitcoin', es:'iShares Bitcoin ETP', isin:'XS2940466316', ter:'0,15%', r:'Imprevedibile', giu:'Fino a -75% (2022) e -80% (2018)', max:'Massimo 2%, solo soldi che puoi permetterti di perdere', cosa:'Un titolo che segue il prezzo del Bitcoin, custodito da BlackRock. Non è un ETF armonizzato: le perdite e i guadagni hanno un trattamento fiscale diverso.', sat:true, fonte:'https://www.justetf.com/en/how-to/invest-in-bitcoin.html'}
+];
+const LIVN = ['', 'Sicurissimo', 'Molto sicuro', 'Tranquillo', 'Crescita', 'Più rischio', 'Alto rischio'];
+function renderScala(){
+  const T = totali(), pronto = T.tot >= 2000;
+  $('ladder').innerHTML = SCALA.map((s, i) => `<li class="rung l${s.liv}"><div class="rung-h"><span class="lv">${s.liv}<small>/6</small></span><div><b>${esc(s.n)}</b><span class="small mute">${esc(LIVN[s.liv])} · ${esc(s.es)}</span></div></div>
+    <p class="small">${esc(s.cosa)}</p>
+    <dl class="rung-d"><div><dt>Rendimento</dt><dd>${esc(s.r)}</dd></div><div><dt>Caduta peggiore</dt><dd>${esc(s.giu)}</dd></div><div><dt>Per te</dt><dd>${esc(s.max)}</dd></div><div><dt>Costo</dt><dd>${esc(s.ter)}</dd></div></dl>
+    <div class="acts">${s.isin ? `<button type="button" class="ghost" data-scopy="${i}">Copia ISIN</button>` : ''}${s.link ? `<a class="btn ghostlink" href="${s.link}">Vedi i titoli</a>` : ''}${s.sat && !s.link ? `<button type="button" class="ghost" data-sadd="${i}" ${pronto ? '' : 'disabled'}>${pronto ? 'Aggiungi al satellite' : 'Si apre sopra 2.000 €'}</button>` : ''}${s.fonte ? `<a class="small" href="${s.fonte}" target="_blank" rel="noopener">Fonte</a>` : ''}</div></li>`).join('');
+}
+$('ladder').addEventListener('click', async e => {
+  const c = e.target.closest('[data-scopy]'), a = e.target.closest('[data-sadd]');
+  if(c){ const s = SCALA[+c.dataset.scopy]; try{ await navigator.clipboard.writeText(s.isin); toast(`Copiato: ${s.isin}. Incollalo nella ricerca del broker.`); }catch(err){ toast(`ISIN ${s.isin}`); } }
+  if(a){ const s = SCALA[+a.dataset.sadd]; if(S.pos.some(p => p.isin === s.isin)) return toast('È già nel portafoglio.');
+    change(() => { S.pos.push({id:'p'+Date.now().toString(36), nome:s.es, isin:s.isin, tipo:'tit', valore:0, rend:0, pac:0}); log(`Aggiunto ${s.n} al satellite`, null); });
+    toast(`${s.n} aggiunto al satellite. Rispetta il limite: ${s.max.toLowerCase()}.`); }
+});
+/* ---------- patrimonio e andamento ---------- */
+function renderHero(T){
+  S.storia = Array.isArray(S.storia) ? S.storia : [];
+  const d = oggi(), last = S.storia[S.storia.length - 1];
+  if(T.tot > 0){ if(last && last.d === d){ if(last.v !== T.tot){ last.v = T.tot; queueSave(); } } else { S.storia.push({d, v:T.tot}); if(S.storia.length > 400) S.storia.shift(); queueSave(); } }
+  const st = S.storia, vers = S.diario.filter(x => x.ini).reduce((a, x) => a + num(x.e), 0), r = lastSc ? Math.round(lastSc.scB.rMed) : 0;
+  const now = new Date(), nx = new Date(now.getFullYear(), now.getMonth() + (now.getDate() >= 3 ? 1 : 0), 3);
+  let spark = '';
+  if(st.length > 1){ const vs = st.map(x => x.v), mn = Math.min(...vs), mx = Math.max(...vs), W = 300, H = 56, n = vs.length;
+    const pts = vs.map((v, i) => `${(i/(n-1)*W).toFixed(1)},${(H - 4 - (mx === mn ? .5 : (v-mn)/(mx-mn)) * (H-8)).toFixed(1)}`).join(' ');
+    spark = `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Andamento del patrimonio: da ${eur(vs[0])} a ${eur(vs[n-1])}"><polyline points="${pts}" fill="none" stroke="#ffd84a" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; }
+  $('heroCard').innerHTML = `<div class="hc-top"><span>Il tuo patrimonio</span><span class="hc-pill">${esc(RISCHI[S.profilo.rischio].n)}</span></div>
+    <div class="hc-val">${esc(eur(T.tot))}</div>
+    <div class="hc-sub">${T.tot ? (vers ? `Versati ${esc(eur(vers))} · ${T.tot >= vers ? '+' : ''}${esc(eur(T.tot - vers))}` : 'Aggiorna i valori dal broker nella scheda Posizioni') : `Si parte: ${esc(eur(num(S.profilo.iniziale)))} in arrivo, poi ${esc(eur(num(S.profilo.budget)))} al mese`}</div>
+    ${spark}
+    <div class="hc-grid"><div><span>Rendita stimata alla pensione</span><b>${esc(eur(r))}<small>/mese</small></b></div><div><span>Prossimo controllo</span><b>${nx.getDate()} ${esc(MESI[nx.getMonth()])}</b></div></div>`;
+}
+
 /* ---------- percorso guidato: un passo alla volta ---------- */
 const GLOSS = [
   ['ETF', 'Un "cestino" che contiene centinaia o migliaia di aziende insieme. Comprandone una quota diventi un po\' proprietario di tutte. Costa pochissimo e riduce il rischio perché non dipendi da una sola azienda.'],
@@ -1396,7 +1475,7 @@ function renderGloss(){ $('glossList').innerHTML = GLOSS.map(g => `<li><b>${esc(
 renderGloss();
 
 /* ---------- schermate ---------- */
-const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["watchlist", "Watchlist"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["installa", "Installa"]]}];
+const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["scala", "Scala del rischio"], ["watchlist", "Titoli singoli"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["installa", "Installa"]]}];
 const PAGES = VIEWS.flatMap(v => v.s.map(([id, n]) => ({id, n, v:v.id})));
 let curPage = null;
 function vai(id, inner){
