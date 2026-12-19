@@ -494,7 +494,7 @@ main.view{min-height:calc(100dvh - 200px)}
     <p class="mute">Tutte le strade per investire, dalla più tranquilla alla più rischiosa. Più sali, più puoi guadagnare ma anche perdere. Per ogni gradino trovi quanto può pesare al massimo nel tuo portafoglio con il profilo moderato.</p>
     <div class="ladder-meter" aria-hidden="true"><span>Più sicuro</span><i></i><span>Più rischioso</span></div>
     <ol class="ladder" id="ladder"></ol>
-    <p class="small mute">Rendimenti e cadute sono storici o stime di lungo periodo, non promesse. Costi (TER) da verificare su justETF prima di comprare. I gradini 5 e 6 si usano solo dentro il satellite, che si apre sopra i 2.000 €.</p>
+    <p class="small mute">Rendimenti e cadute sono storici o stime di lungo periodo, non promesse. Costi (TER) da verificare su justETF prima di comprare. I gradini 5 e 6 si usano solo dentro il satellite, che si apre sopra i 2.000 €: vale il 5% del portafoglio e sale al 10% sopra i 5.000 €.</p>
   </div>
 </section>
 <section class="band panel" id="watchlist">
@@ -650,6 +650,8 @@ const CAP = () => Math.max(1, num(S.auto.capTitolo));
 const anniMancanti = () => Math.max(0, num(S.profilo.pensione) - num(S.profilo.eta));
 function target(){
   const b = {...RISCHI[S.profilo.rischio].t};
+  // scelta del 19/12/2026: con il profilo moderato, sopra 5.000 € il satellite sale al 10% (preso dalle azioni globali)
+  if(S.profilo.rischio === 'moderato' && S.auto.sat10 !== false && S.pos.reduce((a, p) => a + num(p.valore), 0) > 5000){ b.tit = 10; b.az -= 5; }
   if(S.auto.glide){ const fine = Math.max(15, b.az - 20), az = Math.round(Math.min(b.az, fine + anniMancanti()*1.5)), sh = b.az - az; b.az = az; b.obb += sh; }
   return b;
 }
@@ -1081,10 +1083,11 @@ function renderRegole(){
   $('rulesList').innerHTML = [
     `Nuovi versamenti: vanno prima nella parte più sotto l'obiettivo, così si ribilancia senza vendere e senza tasse.`,
     `Titoli singoli: nessuno sopra il ${CAP()}% del totale, satellite al massimo ${tg.tit}%. Sopra il limite i loro PAC vanno in pausa e l'eccesso si vende in ${S.auto.tranche} tranche mensili.`,
+    S.profilo.rischio === 'moderato' && S.auto.sat10 !== false ? `Satellite (oro, emergenti, chip, singole azioni, Bitcoin): 5% fino a 5.000 €, poi 10%, preso dalle azioni globali. Ogni singola voce resta sotto il suo limite della scala del rischio.` : '',
     `Ribilanciamento con vendita solo se una parte si allontana di più di ${S.auto.banda} punti dall'obiettivo.`,
     S.auto.glide ? (am > 10 ? `Pensione tra ${am} anni: dai ${num(S.profilo.pensione)-10} anni l'autopilota sposta 2 punti l'anno da azioni a obbligazioni.` : `Pensione tra ${am} anni: obiettivo azioni già ridotto a ${tg.az}%, obbligazioni ${tg.obb}%.`) : 'Riduzione delle azioni verso la pensione: disattivata.',
     `Non decide mai in base a notizie o previsioni: solo pesi, limiti e date.`
-  ].map(x=>`<li>${x}</li>`).join('');
+  ].filter(Boolean).map(x=>`<li>${x}</li>`).join('');
 }
 ['capTitolo','banda','tranche'].forEach(id => $(id).addEventListener('input', e => change(() => S.auto[id] = num(e.target.value), 'a-'+id)));
 $('glide').addEventListener('change', e => change(() => S.auto.glide = e.target.checked));
