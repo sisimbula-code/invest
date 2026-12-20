@@ -1,17 +1,30 @@
 {
-  "aggiornato": "2026-12-19",
-  "messaggio": "Controllo di sabato 19 dicembre: nessuna mossa nuova. Il 17 dicembre la BCE ha alzato i tassi di 0,25 punti e il BTP decennale rende circa il 4,2%; le borse hanno chiuso la settimana in forte rialzo grazie alla tecnologia. Il piano non cambia: prima fondo di emergenza e conto, poi il primo investimento appena arriva il bonifico.",
+  "aggiornato": "2026-12-20",
+  "messaggio": "Controllo di domenica 20 dicembre: nessuna mossa nuova. Venerdì Wall Street ha chiuso ancora in rialzo (Nasdaq +1,9%, S&P 500 +1,5%). Domani Anthropic entra nel Nasdaq-100. Il piano non cambia: appena arriva il bonifico, fai il primo investimento seguendo il Prossimo passo.",
   "prezzi": {
     "IE00BK5BQT80": 166.46
   },
   "note": {
-    "ant": "Il 17 dicembre i titoli tecnologici sono saliti con forza anche grazie a notizie positive su Anthropic, che entra nel Nasdaq-100 il 21 dicembre. Nota: Claude è un prodotto di Anthropic, quindi c'è un conflitto di interessi.",
+    "ant": "Entra nel Nasdaq-100 lunedì 21 dicembre: i fondi che replicano l'indice dovranno comprarla, il che può muovere il prezzo nei prossimi giorni. Nota: Claude è un prodotto di Anthropic, quindi c'è un conflitto di interessi.",
     "nvda": "Tra i titoli che hanno guidato il rialzo del Nasdaq-100 (+4,4%) del 17 dicembre; si parla di un nuovo modello in cui NVIDIA terrebbe la proprietà dei server dei data center fuori dagli USA. Da tenere d'occhio i risultati di Micron, sotto le attese, come segnale sulla domanda di chip.",
     "msft": "Tra i titoli che hanno guidato il rialzo del 17 dicembre, insieme a NVIDIA e Broadcom."
   },
   "fonti": [
-    {"title": "Bloomberg via swissinfo: Nasdaq 100 +4% (17/12/2026)", "url": "https://www.swissinfo.ch/eng/nasdaq-100-soars-4%25-on-exuberance-around-ai-trade%3a-markets-wrap/92556389"},
-    {"title": "Milano Finanza: la BCE alza i tassi (17/12/2026)", "url": "https://www.milanofinanza.it/news/bce-alza-tassi-come-atteso-202612171625195262"},
-    {"title": "StockAnalysis: VWCE su Xetra", "url": "https://stockanalysis.com/quote/etr/VWCE/"}
+    {
+      "title": "AP via La Nación: indici USA di venerdì 18/12/2026",
+      "url": "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-friday-12182026-nid18122026/"
+    },
+    {
+      "title": "Bloomberg via swissinfo: Nasdaq 100 +4% (17/12/2026)",
+      "url": "https://www.swissinfo.ch/eng/nasdaq-100-soars-4%25-on-exuberance-around-ai-trade%3a-markets-wrap/92556389"
+    },
+    {
+      "title": "Milano Finanza: la BCE alza i tassi (17/12/2026)",
+      "url": "https://www.milanofinanza.it/news/bce-alza-tassi-come-atteso-202612171625195262"
+    },
+    {
+      "title": "StockAnalysis: VWCE su Xetra",
+      "url": "https://stockanalysis.com/quote/etr/VWCE/"
+    }
   ]
 }
