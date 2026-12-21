@@ -22,7 +22,7 @@
 --line:light-dark(#e3e7ec,#252c35);--panel:light-dark(#f3f5f8,#161b21);--card:light-dark(#ffffff,#1a2027);
 --slab:#ffd84a;--shadow:light-dark(0 1px 2px rgba(16,20,24,.06),0 1px 2px rgba(0,0,0,.4));
 --pru:light-dark(#0b4f8a,#6aa6e0);--car:light-dark(#c1121f,#f0646d);--warn:light-dark(#9a5b00,#f2b84b);
---c-az:light-dark(#257de0,#338ced);--c-obb:light-dark(#00b894,#00a888);--c-tit:light-dark(#f47230,#e76624);--c-liq:light-dark(#8a8f98,#7d828b);
+--c-az:light-dark(#257de0,#338ced);--c-obb:light-dark(#00b894,#00a888);--c-tit:light-dark(#f47230,#e76624);--c-liq:light-dark(#8a8f98,#7d828b);--c-oro:light-dark(#c99a06,#d6a920);
 --gap:var(--bg)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -657,21 +657,23 @@ main.view{min-height:calc(100dvh - 200px)}
 const TIPI = {
   az:  {n:'ETF azionario globale', c:'--c-az', mu:.065, s:.15},
   obb: {n:'Obbligazioni e BTP',    c:'--c-obb', mu:.035, s:.05}, // BTP 10 anni 4,18% e obbligazioni globali coperte ~3,5% (dic 2026)
+  oro: {n:'Oro',                   c:'--c-oro', mu:.04, s:.16}, // stima di lungo periodo in euro, nessuna cedola
   tit: {n:'Titoli singoli',        c:'--c-tit', mu:.07, s:.38},
   liq: {n:'Liquidità',             c:'--c-liq', mu:.025, s:.005} // tasso base Trade Republic 2,5%
 };
 const K = Object.keys(TIPI);
 const RISCHI = {
-  prudente:{n:'Prudente', t:{az:35,obb:55,tit:5,liq:5}, d:'Oggi 35% azioni globali, 55% obbligazioni e BTP, 5% titoli singoli, 5% liquidità per comprare BTP. Oscillazioni contenute, crescita più lenta.'},
-  moderato:{n:'Moderato', t:{az:55,obb:35,tit:5,liq:5}, d:'Oggi 55% azioni globali, 35% obbligazioni e BTP, 5% titoli singoli, 5% liquidità per comprare BTP. Il "core e satellite": un po\' di rischio, ma mai su una sola azienda. Le azioni scendono verso il 35% a 65 anni.'},
-  dinamico:{n:'Dinamico', t:{az:70,obb:20,tit:10,liq:0}, d:'Oggi 70% azioni globali, 20% obbligazioni, 10% titoli singoli. Più crescita attesa, ma cali del 30% possibili negli anni vicini alla pensione.'}
+  prudente:{n:'Prudente', t:{az:35,obb:55,oro:0,tit:5,liq:5}, d:'Oggi 35% azioni globali, 55% obbligazioni e BTP, 5% titoli singoli, 5% liquidità per comprare BTP. Oscillazioni contenute, crescita più lenta.'},
+  moderato:{n:'Moderato', t:{az:55,obb:35,oro:0,tit:5,liq:5}, d:'Oggi 55% azioni globali, 35% obbligazioni e BTP (metà in BTP€i 2039 contro l\'inflazione), 5% satellite (oro fino a 5.000 €, poi 5% oro e 5% titoli singoli), 5% liquidità. Il "core e satellite": un po\' di rischio, ma mai su una sola azienda. Le azioni scendono verso il 35% a 65 anni.'},
+  dinamico:{n:'Dinamico', t:{az:70,obb:20,oro:0,tit:10,liq:0}, d:'Oggi 70% azioni globali, 20% obbligazioni, 10% titoli singoli. Più crescita attesa, ma cali del 30% possibili negli anni vicini alla pensione.'}
 };
-const CORR = {az:{az:1,obb:.2,tit:.7,liq:0},obb:{az:.2,obb:1,tit:.1,liq:0},tit:{az:.7,obb:.1,tit:1,liq:0},liq:{az:0,obb:0,tit:0,liq:1}};
+const CORR = {az:{az:1,obb:.2,oro:.05,tit:.7,liq:0},obb:{az:.2,obb:1,oro:.15,tit:.1,liq:0},oro:{az:.05,obb:.15,oro:1,tit:.05,liq:0},tit:{az:.7,obb:.1,oro:.05,tit:1,liq:0},liq:{az:0,obb:0,oro:0,tit:0,liq:1}};
 const INFL = .03, COSTI = .002, BOLLO = .002, TASSA = .26, ANNI_RENDITA = 25, R_RENDITA = .01;
 const STRUM = [
   ['az','Vanguard FTSE All-World (VWCE), ad accumulazione, circa 3.700 aziende di tutto il mondo','circa 0,14%'],
-  ['obb','iShares Core Global Aggregate Bond EUR Hedged (AGGH, ISIN IE00BDBRDM35) per il PAC; BTP fissi 2033-2039 e BTP€i a tagli da 1.000 €','0,10% (BTP: nessuno)'],
-  ['tit','Solo dopo i primi 2.000 €: 1 o 2 aziende in cui credi, ciascuna sotto il 5% del totale; sopra il 10% si vende la differenza','nessuno; commissioni del broker'],
+  ['obb','Metà in BTP€i maggio 2039 (ISIN IT0005547812, protetto dall\'inflazione, scade ai tuoi 65 anni) a tagli da 1.000 €; l\'altra metà AGGH (ISIN IE00BDBRDM35) col PAC e BTP fissi 2033-2039','0,10% (BTP: nessuno)'],
+  ['oro','Invesco Physical Gold (SGLD, ISIN IE00B579F325): oro fisico in caveau, massimo 5%, dopo i primi 2.000 €','0,12%'],
+  ['tit','Solo dopo i primi 5.000 € (profilo moderato; 2.000 € negli altri): 1 o 2 aziende in cui credi, ciascuna sotto il 5% del totale; sopra il 10% si vende la differenza','nessuno; commissioni del broker'],
   ['liq','Liquidità nel broker che si accumula per comprare BTP; il fondo di emergenza (3 mesi di spese) sta su un conto deposito a parte','0 – 0,10%']
 ];
 
@@ -705,18 +707,24 @@ const cv = name => getComputedStyle(document.body).getPropertyValue(name).trim()
 
 /* ---------- calcoli ---------- */
 function totali(){
-  const t = {az:0,obb:0,tit:0,liq:0}; let pac = {az:0,obb:0,tit:0,liq:0};
-  S.pos.forEach(p => { t[p.tipo] += Math.max(0,num(p.valore)); pac[p.tipo] += Math.max(0,num(p.pac)); });
+  const t = {}, pac = {}; K.forEach(k => { t[k] = 0; pac[k] = 0; });
+  S.pos.forEach(p => { if(!(p.tipo in t)) p.tipo = 'tit'; t[p.tipo] += Math.max(0,num(p.valore)); pac[p.tipo] += Math.max(0,num(p.pac)); });
   const tot = K.reduce((a,k)=>a+t[k],0), pacTot = K.reduce((a,k)=>a+pac[k],0);
   const w = {}; K.forEach(k => w[k] = tot ? t[k]/tot*100 : 0);
   return {t, w, tot, pac, pacTot};
 }
 const CAP = () => Math.max(1, num(S.auto.capTitolo));
+const oroOn = () => S.profilo.rischio === 'moderato' && S.auto.oro !== false;
+const sogliaTit = () => oroOn() ? 5000 : 2000;
+const BTPEI = {isin:'IT0005547812', nome:'BTP€i maggio 2039', taglio:1075}; // 1.000 € nominali, circa 1.075 € con la rivalutazione per l'inflazione (dic 2026)
 const anniMancanti = () => Math.max(0, num(S.profilo.pensione) - num(S.profilo.eta));
 function target(){
   const b = {...RISCHI[S.profilo.rischio].t};
   // scelta del 19/12/2026: con il profilo moderato, sopra 5.000 € il satellite sale al 10% (preso dalle azioni globali)
-  if(S.profilo.rischio === 'moderato' && S.auto.sat10 !== false && S.pos.reduce((a, p) => a + num(p.valore), 0) > 5000){ b.tit = 10; b.az -= 5; }
+  const totP = S.pos.reduce((a, p) => a + num(p.valore), 0);
+  if(S.profilo.rischio === 'moderato' && S.auto.sat10 !== false && totP > 5000){ b.tit = 10; b.az -= 5; }
+  // scelta del 21/12/2026: nel moderato il satellite parte con l'oro (5%); sopra 5.000 € diventa 5% oro + 5% titoli singoli
+  if(oroOn()){ b.oro = 5; b.tit -= 5; }
   if(S.auto.glide){ const fine = Math.max(15, b.az - 20), az = Math.round(Math.min(b.az, fine + anniMancanti()*1.5)), sh = b.az - az; b.az = az; b.obb += sh; }
   return b;
 }
@@ -771,7 +779,8 @@ function serveMensile(w, start){
 function ripartizione(T){
   const tg = target(), budget = Math.max(0, num(S.profilo.budget)), futuro = T.tot + budget*12;
   const bisogno = {}; K.forEach(k => bisogno[k] = Math.max(0, tg[k]/100*futuro - T.t[k]));
-  if(T.tot < 2000){ bisogno.az += bisogno.tit; bisogno.tit = 0; }
+  if(T.tot < 2000){ bisogno.az += bisogno.tit + bisogno.oro; bisogno.tit = 0; bisogno.oro = 0; }
+  else if(T.tot < sogliaTit()){ bisogno.az += bisogno.tit; bisogno.tit = 0; }
   const somma = K.reduce((a,k)=>a+bisogno[k],0), out = {};
   K.forEach(k => out[k] = somma ? budget*bisogno[k]/somma : budget*tg[k]/100);
   // arrotonda a 5 euro mantenendo il totale
@@ -1004,7 +1013,7 @@ const PASSI = [
   come:['Nel broker cerca l\'ISIN IE00BK5BQT80 (Vanguard FTSE All-World, ad accumulazione, ticker VWCE).','Apri il piano di accumulo, frequenza mensile, importo come nelle mosse del mese.','Scegli un giorno vicino allo stipendio. Controlla che il piano sia senza commissioni.'],
   q:'In fase di accumulo, conviene un ETF ad accumulazione o a distribuzione?', o:['Accumulazione','Distribuzione','È uguale'], ok:0, sp:'Ad accumulazione i dividendi vengono reinvestiti senza pagare il 26% ogni anno: le tasse si pagano solo quando vendi.'},
  {id:'pacObb', t:'Aggiungi la parte obbligazionaria', perche:'Le obbligazioni oscillano poco: quando la borsa crolla attutiscono il colpo. Avvicinandoti alla pensione la loro quota cresce, così la rendita non dipende da un anno sfortunato.',
-  come:['Nel broker cerca l\'ISIN IE00BDBRDM35 (iShares Core Global Aggregate Bond EUR Hedged, ticker AGGH, costo 0,10%).','Ogni volta che la liquidità arriva a 1.000 €, l\'autopilota ti dice di comprare BTP: due terzi a tasso fisso con scadenza 2033-2039, un terzo BTP€i contro l\'inflazione (es. ISIN IT0003745541, 2035). Tassati al 12,5%.','Apri il PAC mensile con l\'importo delle mosse del mese.'],
+  come:['Nel broker cerca l\'ISIN IE00BDBRDM35 (iShares Core Global Aggregate Bond EUR Hedged, ticker AGGH, costo 0,10%).','Metà della parte obbligazionaria va in BTP€i maggio 2039 (ISIN IT0005547812), protetto dall\'inflazione: il primo taglio da 1.000 € arriva quando il portafoglio supera circa 6.000 €, prima si usa solo AGGH. Con la liquidità oltre 1.000 € si comprano BTP a tasso fisso 2033-2039. Tassati al 12,5%.','Apri il PAC mensile con l\'importo delle mosse del mese.'],
   q:'Le obbligazioni nel portafoglio servono soprattutto a…', o:['Ridurre i crolli','Guadagnare di più','Pagare meno tasse'], ok:0, sp:'Rendono meno delle azioni, ma rendono il percorso più stabile: è questo che protegge la rendita.'},
  {id:'stopTit', t:'Titoli singoli: solo dopo il core, e mai oltre il 5%', perche:'Le singole aziende sono la parte di rischio che rende l\'investimento più interessante, ma prima serve una base solida. Con meno di 2.000 € investiti, il 5% sarebbe meno di 100 €: troppo poco per avere senso.',
   come:['Finché il portafoglio è sotto i 2.000 €, l\'autopilota mette tutto il budget sugli ETF.','Poi puoi scegliere 1 o 2 aziende in cui credi davvero, ciascuna entro il 5% del totale.','Se un titolo cala, comprarne ancora ha senso solo se credi ancora nell\'azienda e resti dentro il limite.'],
@@ -1038,9 +1047,9 @@ function oggi(){ const d = new Date(); return `${d.getFullYear()}-${String(d.get
 const meseKey = () => oggi().slice(0,7);
 const dataIt = s => { const [y,m,d] = s.split('-').map(Number); return `${d} ${MESI[m-1]} ${y}`; };
 function log(testo, importo){ S.diario.unshift({d:oggi(), t:testo, e:importo}); if(S.diario.length > 300) S.diario.length = 300; }
-const STR = {az:{nome:'VWCE', isin:'IE00BK5BQT80', lungo:'ETF azionario globale VWCE'}, obb:{nome:'AGGH', isin:'IE00BDBRDM35', lungo:'ETF obbligazionario AGGH'}, liq:{nome:'Liquidità', isin:'', lungo:'liquidità o conto deposito'}};
+const STR = {az:{nome:'VWCE', isin:'IE00BK5BQT80', lungo:'ETF azionario globale VWCE'}, obb:{nome:'AGGH', isin:'IE00BDBRDM35', lungo:'ETF obbligazionario AGGH'}, liq:{nome:'Liquidità', isin:'', lungo:'liquidità o conto deposito'}, oro:{nome:'SGLD', isin:'IE00B579F325', lungo:'ETC sull\'oro SGLD'}};
 function posPer(tipo){ return S.pos.filter(p => p.tipo === tipo); }
-function ensurePos(tipo){ let p = posPer(tipo)[0]; if(!p){ p = {id:'p'+Date.now().toString(36)+tipo, nome:STR[tipo].nome, isin:STR[tipo].isin, tipo, valore:0, rend:0, pac:0}; S.pos.push(p); } return p; }
+function ensurePos(tipo){ let p = posPer(tipo).find(q => !STR[tipo] || !STR[tipo].isin || q.isin === STR[tipo].isin) || (tipo === 'obb' ? null : posPer(tipo)[0]); if(!p){ p = {id:'p'+Date.now().toString(36)+tipo, nome:STR[tipo].nome, isin:STR[tipo].isin, tipo, valore:0, rend:0, pac:0}; S.pos.push(p); } return p; }
 function splitCore(importo, nuovo){
   const T = totali(), tg = target(), dopo = T.tot + (nuovo ? importo : 0), core = nuovo ? ['az','obb'] : ['az','obb','liq'];
   const need = {}; core.forEach(k => need[k] = Math.max(0, tg[k]/100*dopo - T.t[k]));
@@ -1077,7 +1086,9 @@ function guida(m){
   if(k.startsWith('vendi-')) return {spiega:'Vendere una parte alla volta, una tranche al mese, riduce il rischio di vendere nel giorno sbagliato. Il ricavato va subito negli ETF, così il portafoglio torna in equilibrio.',
     passi:['Apri il titolo nell\'app del broker e premi Vendi.', 'Scegli ordine limite e inserisci l\'importo indicato.', orario, 'Con il ricavato compra subito gli ETF indicati, con le stesse regole.', 'Premi "Fatto": INVEST aggiorna le posizioni e il diario.'], link:apri};
   if(k.startsWith('btp-')) return {spiega:'I BTP sono prestiti allo Stato italiano: pagano una cedola fissa e restituiscono il capitale alla scadenza. Sono tassati solo al 12,5% e danno stabilità al portafoglio. I BTP€i proteggono anche dall\'inflazione.',
-    passi:['Apri l\'app del broker e cerca il BTP per ISIN o per scadenza (2033-2039).', 'Premi Acquista, scegli tagli da 1.000 € e ordine limite.', orario, 'Fai lo stesso con il BTP€i per un terzo dell\'importo.', 'Premi "Fatto".'], link:apri, copia:[['ISIN BTP€i', 'IT0003745541']]};
+    passi:['Apri l\'app del broker e cerca il BTP per ISIN o per scadenza (2033-2039).', 'Premi Acquista, scegli tagli da 1.000 € e ordine limite.', orario, 'Premi "Fatto".'], link:apri};
+  if(k.startsWith('btpei-')) return {spiega:'Il BTP€i è un BTP che si rivaluta con l\'inflazione europea: se i prezzi salgono, sale anche il capitale che ti restituiscono. Quello del 2039 scade proprio quando hai 65 anni e paga una cedola del 2,40% sul capitale rivalutato, tassata solo al 12,5%.',
+    passi:['Prima controlla che il tuo broker lo tratti: nell\'app cerca l\'ISIN (pulsante "Copia" qui sotto). Se non compare, non comprare altro al suo posto: scrivimelo e troviamo la soluzione.', 'Se c\'è, premi Acquista e scegli 1.000 € nominali (un taglio). Il prezzo da pagare sarà circa 1.075 € perché il capitale è già rivalutato con l\'inflazione, più i dietimi.', 'Paga con la liquidità sul conto; se non basta, vendi prima la parte che manca di AGGH.', orario, 'Premi "Fatto".'], link:apri, copia:[['ISIN BTP€i 2039', BTPEI.isin]]};
   if(k.startsWith('rib-')) return {spiega:'Ribilanciare vuol dire riportare il portafoglio alle percentuali scelte: si vende un po\' di ciò che è salito e si compra ciò che è sceso. È il modo più semplice per comprare basso e vendere alto.',
     passi:['Apri l\'app del broker e vendi l\'importo indicato della parte in eccesso, con ordine limite.', 'Con il ricavato compra la parte che manca.', orario, 'Premi "Fatto".'], link:apri};
   if(k.startsWith('rev-')) return {spiega:'Una volta l\'anno si controlla che il piano sia ancora giusto per te. Il resto dell\'anno non serve guardare la borsa ogni giorno.',
@@ -1096,11 +1107,11 @@ function mosse(T){
   const rp = ripartizione(T), titPac = T.pac.tit, satPieno = T.w.tit > tg.tit;
   posPer('tit').filter(p => num(p.pac) > 0 && satPieno).forEach(p => M.push({key:'stop-'+p.id, t:`Metti in pausa il PAC su ${p.nome}`, d:`Da ${eur(num(p.pac))} a 0 € al mese, prima del prossimo addebito del piano. Non vendere ancora. La quota dei titoli singoli è al ${pct(T.w.tit)}, il limite è ${tg.tit}%.`, perche:'passo 6: i nuovi soldi vanno dove manca', importo:-num(p.pac),
     fatto:() => { const q = S.pos.find(x=>x.id===p.id); if(q){ q.pac = 0; } log(`PAC ${p.nome} in pausa`, 0); }}));
-  ['az','obb','liq'].forEach(k => { const att = T.pac[k], vuoi = rp[k]; if(Math.abs(att - vuoi) < 5 || (k==='liq' && vuoi < 10 && att === 0)) return;
+  ['az','obb','oro','liq'].forEach(k => { const att = T.pac[k], vuoi = rp[k]; if(Math.abs(att - vuoi) < 5 || (k==='liq' && vuoi < 10 && att === 0)) return;
     const nuovo = !posPer(k).some(p=>num(p.pac)>0);
     M.push({key:'pac-'+k+'-'+vuoi, t: vuoi===0 ? `Sospendi il PAC su ${STR[k].lungo}` : nuovo ? `Crea il PAC su ${STR[k].lungo}: ${eur(vuoi)} al mese` : `Porta il PAC su ${STR[k].lungo} a ${eur(vuoi)} al mese`,
       d: k==='liq' ? `Bonifico automatico mensile sul conto del broker, resta liquido per comprare BTP (oggi ${eur(att)}).` : `ISIN ${STR[k].isin}. Oggi ${eur(att)} al mese. ${brk().pac}`,
-      perche: k==='az'?'passo 4 del percorso':'passo 5 del percorso', importo:vuoi, copia: STR[k].isin ? [['ISIN '+STR[k].nome, STR[k].isin], ['Importo', String(vuoi)]] : [['Importo', String(vuoi)]],
+      perche: k==='az'?'passo 4 del percorso':k==='oro'?'satellite: l\'oro spesso sale quando la borsa scende e diversifica il portafoglio':'passo 5 del percorso', importo:vuoi, copia: STR[k].isin ? [['ISIN '+STR[k].nome, STR[k].isin], ['Importo', String(vuoi)]] : [['Importo', String(vuoi)]],
       fatto:() => { const ps = posPer(k); ps.forEach(p => p.pac = 0); (ps[0] || ensurePos(k)).pac = vuoi; log(`PAC ${STR[k].nome} a ${eur(vuoi)} al mese`, vuoi); }}); });
   // vendite a tranche
   const giaVenduto = id => S.diario.some(x => x.d.startsWith(mk) && x.v === id);
@@ -1117,8 +1128,15 @@ function mosse(T){
   // BTP a tagli da 1.000 euro con la liquidità accumulata
   const liqV = T.t.liq;
   if(liqV >= 1000 && !S.diario.some(x => x.d.startsWith(mk) && x.btp)){ const imp = Math.floor(liqV/1000)*1000;
-    M.push({key:'btp-'+mk, t:`Compra ${eur(imp)} di BTP con la liquidità accumulata`, d:`Due terzi in BTP a tasso fisso con scadenza tra il 2033 e il 2039, un terzo in BTP€i indicizzato all'inflazione (per esempio ISIN IT0003745541, scadenza 2035). Tagli da 1.000 €, ordine con prezzo limite.`, perche:'passo 5: i BTP sono la parte stabile vicino alla pensione e pagano solo il 12,5% di tasse', importo:imp, copia: [['ISIN BTP€i 2035', 'IT0003745541'], ['Importo', String(imp)]],
+    M.push({key:'btp-'+mk, t:`Compra ${eur(imp)} di BTP con la liquidità accumulata`, d:`BTP a tasso fisso con scadenza tra il 2033 e il 2039, tagli da 1.000 €, ordine con prezzo limite. I BTP€i 2039 hanno una mossa a parte.`, perche:'passo 5: i BTP sono la parte stabile vicino alla pensione e pagano solo il 12,5% di tasse', importo:imp, copia: [['ISIN BTP€i 2035', 'IT0003745541'], ['Importo', String(imp)]],
       fatto:() => { const l = posPer('liq')[0]; if(l) l.valore = +(num(l.valore) - imp).toFixed(2); const b = {id:'p'+Date.now().toString(36)+'btp', nome:'BTP', tipo:'obb', valore:imp, rend:0, pac:0}; S.pos.push(b); S.diario.unshift({d:oggi(), t:`Comprati ${eur(imp)} di BTP`, e:imp, btp:true}); }}); }
+  // BTP€i 2039: metà della parte obbligazionaria, a tagli da 1.000 € nominali (circa 1.075 €)
+  const eiV = S.pos.filter(p => p.isin === BTPEI.isin).reduce((a,p)=>a+num(p.valore),0), eiMan = tg.obb/200*T.tot - eiV;
+  if(oroOn() && fatti.regime && eiMan >= BTPEI.taglio && !S.diario.some(x => x.d.startsWith(mk) && x.btpei)){ const da = Math.max(0, BTPEI.taglio - T.t.liq), dalLiq = BTPEI.taglio - da;
+    M.push({key:'btpei-'+mk, t:`Compra 1 taglio di ${BTPEI.nome}`, d:`1.000 € nominali, circa ${eur(BTPEI.taglio)}. ISIN ${BTPEI.isin}. ${da > 0 ? `Paga con ${eur(dalLiq)} di liquidità e ${eur(da)} vendendo AGGH.` : 'Paga con la liquidità sul conto.'} Prima controlla che il broker lo tratti.`, perche:'passo 5: metà delle obbligazioni in BTP€i 2039, protetti dall\'inflazione e con scadenza ai tuoi 65 anni', importo:BTPEI.taglio, copia:[['ISIN BTP€i 2039', BTPEI.isin]],
+      fatto:() => { const l = posPer('liq')[0]; if(l) l.valore = +(num(l.valore) - dalLiq).toFixed(2); if(da > 0){ const g = ensurePos('obb'); g.valore = +Math.max(0, num(g.valore) - da).toFixed(2); }
+        let b = S.pos.find(p => p.isin === BTPEI.isin); if(!b){ b = {id:'p'+Date.now().toString(36)+'ei', nome:BTPEI.nome, isin:BTPEI.isin, tipo:'obb', valore:0, rend:0, pac:0}; S.pos.push(b); }
+        b.valore = +(num(b.valore) + BTPEI.taglio).toFixed(2); S.diario.unshift({d:oggi(), t:`Comprato 1 taglio di ${BTPEI.nome}`, e:BTPEI.taglio, btpei:true}); }}); }
   // revisione annuale a gennaio
   if(new Date().getMonth() === 0 && !S.diario.some(x => x.d.startsWith(mk.slice(0,4)) && x.rev)) M.push({key:'rev-'+mk.slice(0,4), pre:true, t:'Revisione annuale del piano', d:'Aggiorna budget ed età di pensione, controlla il rendiconto fiscale del broker (tasse e minusvalenze da recuperare) e verifica i costi degli ETF e del broker.', perche:'passo 8 del percorso', fatto:() => S.diario.unshift({d:oggi(), t:'Revisione annuale fatta', e:null, rev:true})});
   // ribilanciamento a banda
@@ -1158,7 +1176,7 @@ function renderRegole(){
   $('rulesList').innerHTML = [
     `Nuovi versamenti: vanno prima nella parte più sotto l'obiettivo, così si ribilancia senza vendere e senza tasse.`,
     `Titoli singoli: nessuno sopra il ${CAP()}% del totale, satellite al massimo ${tg.tit}%. Sopra il limite i loro PAC vanno in pausa e l'eccesso si vende in ${S.auto.tranche} tranche mensili.`,
-    S.profilo.rischio === 'moderato' && S.auto.sat10 !== false ? `Satellite (oro, emergenti, chip, singole azioni, Bitcoin): 5% fino a 5.000 €, poi 10%, preso dalle azioni globali. Ogni singola voce resta sotto il suo limite della scala del rischio.` : '',
+    S.profilo.rischio === 'moderato' && S.auto.sat10 !== false ? (oroOn() ? `Satellite: tra 2.000 e 5.000 € tutto in oro (5%); sopra 5.000 € sale al 10%: 5% oro e 5% titoli singoli, preso dalle azioni globali. Obbligazioni: metà in BTP€i 2039.` : `Satellite (oro, emergenti, chip, singole azioni, Bitcoin): 5% fino a 5.000 €, poi 10%, preso dalle azioni globali. Ogni singola voce resta sotto il suo limite della scala del rischio.`) : '',
     `Prima si ribilancia con i versamenti nuovi, senza vendere. Ribilanciamento con vendita solo se una parte si allontana di più di ${S.auto.banda} punti dall'obiettivo, oppure una volta l'anno a gennaio.`,
     S.auto.glide ? (am > 10 ? `Pensione tra ${am} anni: dai ${num(S.profilo.pensione)-10} anni l'autopilota sposta 2 punti l'anno da azioni a obbligazioni.` : `Pensione tra ${am} anni: obiettivo azioni già ridotto a ${tg.az}%, obbligazioni ${tg.obb}%.`) : 'Riduzione delle azioni verso la pensione: disattivata.',
     `Non decide mai in base a notizie o previsioni: solo pesi, limiti e date.`
@@ -1210,9 +1228,9 @@ const WATCH = [
 const OR = {breve:'Breve, 1-2 anni', medio:'Medio, 3-5 anni', lungo:'Lungo, oltre 10 anni'};
 let wFiltro = 'tutti';
 function renderWatch(){
-  const T = totali(), cap = CAP()/100*Math.max(T.tot, 0), pronto = T.tot >= 2000;
+  const T = totali(), cap = CAP()/100*Math.max(T.tot, 0), pronto = T.tot >= sogliaTit();
   const lista = [...WATCH, ...(S.watchCustom||[])].filter(w => !(S.watchHidden||[]).includes(w.id));
-  $('watchState').textContent = pronto ? `Il tuo portafoglio è di ${eur(T.tot)}: puoi tenere fino a 2 titoli, ciascuno al massimo ${eur(cap)} (${CAP()}%).` : `Il satellite si apre quando il portafoglio supera 2.000 € (oggi ${eur(T.tot)}). Intanto studia questi titoli: è il momento giusto per imparare senza rischiare.`;
+  $('watchState').textContent = pronto ? `Il tuo portafoglio è di ${eur(T.tot)}: puoi tenere fino a 2 titoli, ciascuno al massimo ${eur(cap)} (${CAP()}%).` : `Le singole aziende entrano quando il portafoglio supera ${eur(sogliaTit())} (oggi ${eur(T.tot)}). Intanto studia questi titoli: è il momento giusto per imparare senza rischiare.`;
   $('wFiltri').innerHTML = ['tutti','breve','medio','lungo'].map(k => `<button type="button" data-wf="${k}" aria-pressed="${wFiltro===k}">${k==='tutti'?'Tutti':OR[k].split(',')[0]}</button>`).join('');
   const note = S.watchNote || {};
   $('watchList').innerHTML = lista.filter(w => wFiltro==='tutti' || w.or===wFiltro).map(w => { const inPort = S.pos.some(p => p.tipo==='tit' && p.nome.toLowerCase() === w.nome.toLowerCase()); const n = note[w.id];
@@ -1256,7 +1274,7 @@ Rispondi solo con JSON: {"note":[{"id":"...","testo":"...","fonte":"https://..."
 });
 
 /* ---------- costi reali ---------- */
-const TER = {az:.0014, obb:.0010, tit:0, liq:0};
+const TER = {az:.0014, obb:.0010, oro:.0012, tit:0, liq:0};
 function renderCosti(){
   const T = totali(), tg = target(), b = S.profilo.broker || 'tr', anni = Math.max(1, Math.round(mesiOriz()/12)), budget = num(S.profilo.budget);
   const ini = T.tot || num(S.profilo.iniziale);
@@ -1286,10 +1304,10 @@ function renderCosti(){
 
 /* ---------- stress test ---------- */
 const CRISI = {
-  c2008:{n:'Crisi finanziaria 2008', f:'la crisi finanziaria del 2008', d:{az:-50,obb:5,tit:-60,liq:0}, rec:'circa 5 anni per tornare ai massimi'},
-  c2000:{n:'Bolla internet 2000', f:'la bolla internet del 2000', d:{az:-45,obb:10,tit:-75,liq:0}, rec:'circa 6 anni per le azioni globali, molti titoli tech non sono mai tornati ai massimi'},
-  c2020:{n:'Covid 2020', f:'il crollo del Covid del 2020', d:{az:-33,obb:-2,tit:-40,liq:0}, rec:'circa 6 mesi'},
-  c2022:{n:'Inflazione 2022', f:'l\'inflazione del 2022', d:{az:-17,obb:-14,tit:-50,liq:0}, rec:'circa 2 anni'}
+  c2008:{n:'Crisi finanziaria 2008', f:'la crisi finanziaria del 2008', d:{az:-50,obb:5,oro:5,tit:-60,liq:0}, rec:'circa 5 anni per tornare ai massimi'},
+  c2000:{n:'Bolla internet 2000', f:'la bolla internet del 2000', d:{az:-45,obb:10,oro:0,tit:-75,liq:0}, rec:'circa 6 anni per le azioni globali, molti titoli tech non sono mai tornati ai massimi'},
+  c2020:{n:'Covid 2020', f:'il crollo del Covid del 2020', d:{az:-33,obb:-2,oro:-3,tit:-40,liq:0}, rec:'circa 6 mesi'},
+  c2022:{n:'Inflazione 2022', f:'l\'inflazione del 2022', d:{az:-17,obb:-14,oro:5,tit:-50,liq:0}, rec:'circa 2 anni'}
 };
 let crisi = 'c2008';
 function renderStress(){
@@ -1514,7 +1532,7 @@ $('ecRead').addEventListener('click', () => {
 });
 $('ecOut').addEventListener('click', e => { if(e.target.id !== 'ecOk') return;
   document.querySelectorAll('[data-ecq]').forEach(i => ecTrovati[+i.dataset.ecq].quote = num(i.value)); document.querySelectorAll('[data-ecv]').forEach(i => ecTrovati[+i.dataset.ecv].valore = num(i.value));
-  change(() => { ecTrovati.forEach(x => { let p = S.pos.find(q => q.isin === x.isin); const tipo = x.isin === STR.az.isin ? 'az' : x.isin === STR.obb.isin || x.isin.startsWith('IT') ? 'obb' : 'tit';
+  change(() => { ecTrovati.forEach(x => { let p = S.pos.find(q => q.isin === x.isin); const tipo = x.isin === STR.az.isin ? 'az' : x.isin === STR.oro.isin ? 'oro' : x.isin === STR.obb.isin || x.isin.startsWith('IT') ? 'obb' : 'tit';
     if(!p){ p = {id:'p'+Date.now().toString(36)+x.isin.slice(-4), nome: tipo === 'az' ? STR.az.nome : tipo === 'obb' && x.isin === STR.obb.isin ? STR.obb.nome : x.isin, isin:x.isin, tipo, valore:0, rend:0, pac:0}; S.pos.push(p); }
     p.valore = +x.valore.toFixed(2); if(x.quote) { p.q = x.quote; p.prezzo = +(x.valore / x.quote).toFixed(4); } }); log('Posizioni aggiornate dall\'estratto conto', null); });
   $('ecOut').innerHTML = '<p class="small">Fatto: posizioni aggiornate. Puoi annullare con "Annulla".</p>'; $('ecText').value = ''; });
@@ -1545,10 +1563,10 @@ function renderRend(T){
 /* ---------- scala del rischio ---------- */
 const SCALA = [
   {liv:1, n:'Liquidità che rende', es:'Conto Trade Republic', isin:'', ter:'gratis', r:'4% lordo fino al 1/3/2027 (nuovi clienti, fino a 20.000 €), poi 2,5%', giu:'Nessuna perdita: garantita fino a 100.000 €', max:'Il fondo di emergenza e la liquidità in attesa dei BTP', cosa:'I soldi restano sul conto e maturano interessi ogni mese. È il posto giusto per il fondo di emergenza.', sat:false, fonte:'https://www.finanzadigitale.com/news/trade-republic-interessi-4-percento/'},
-  {liv:2, n:'Titoli di Stato italiani', es:'BTP a tasso fisso e BTP€i', isin:'IT0003745541', ter:'nessuno', r:'Circa 4,2% l\'anno sul decennale (dicembre 2026), tassato solo al 12,5%', giu:'Se li tieni fino alla scadenza riprendi tutto il capitale', max:'Fino a metà della parte obbligazionaria', cosa:'Presti soldi allo Stato, che ti paga una cedola ogni sei mesi e alla scadenza ti restituisce il capitale.', sat:false, fonte:'https://www.milanofinanza.it/news/bce-alza-tassi-come-atteso-202612171625195262'},
+  {liv:2, n:'Titoli di Stato italiani', es:'BTP€i maggio 2039 e BTP a tasso fisso', isin:'IT0005547812', ter:'nessuno', r:'Circa 4,2% l\'anno sul decennale (dicembre 2026), tassato solo al 12,5%', giu:'Se li tieni fino alla scadenza riprendi tutto il capitale', max:'Fino a metà della parte obbligazionaria', cosa:'Presti soldi allo Stato, che ti paga una cedola ogni sei mesi e alla scadenza ti restituisce il capitale.', sat:false, fonte:'https://www.milanofinanza.it/news/bce-alza-tassi-come-atteso-202612171625195262'},
   {liv:3, n:'Obbligazioni mondiali', es:'AGGH, iShares Global Aggregate', isin:'IE00BDBRDM35', ter:'0,10%', r:'Circa 3% l\'anno nel lungo periodo', giu:'Fino a -15% (anno 2022)', max:'35% insieme ai BTP (la parte stabile)', cosa:'Migliaia di prestiti a Stati e aziende di tutto il mondo in un solo ETF. È il freno del portafoglio.', sat:false},
   {liv:4, n:'Azioni di tutto il mondo', es:'VWCE, Vanguard FTSE All-World', isin:'IE00BK5BQT80', ter:'0,14%', r:'Circa 6-7% l\'anno nel lungo periodo', giu:'Fino a -50% (crisi del 2008), poi recuperato in circa 5 anni', max:'55% (il motore del portafoglio)', cosa:'Circa 3.700 aziende di 50 Paesi in un solo ETF: Stati Uniti, Europa, Giappone, Paesi emergenti.', sat:false},
-  {liv:5, n:'Oro', es:'Invesco Physical Gold', isin:'IE00B579F325', ter:'0,12%', r:'Nessuna cedola; +113% in 5 anni ma -8% nell\'ultimo anno', giu:'Fino a -45% (anni 1980-2001)', max:'Massimo 5%, dentro il satellite', cosa:'Oro fisico custodito in caveau. Spesso sale quando le borse scendono, per questo diversifica.', sat:true},
+  {liv:5, n:'Oro', es:'Invesco Physical Gold', isin:'IE00B579F325', ter:'0,12%', r:'Nessuna cedola; +113% in 5 anni ma -8% nell\'ultimo anno', giu:'Fino a -45% (anni 1980-2001)', max:'5% del portafoglio dopo i primi 2.000 €: è il primo pezzo del satellite', cosa:'Oro fisico custodito in caveau. Spesso sale quando le borse scendono, per questo diversifica.', sat:true},
   {liv:5, n:'Paesi emergenti', es:'iShares Core MSCI EM IMI', isin:'IE00BKM4GZ66', ter:'0,18%', r:'Circa 7% l\'anno nel lungo periodo, con più oscillazioni; +20% nell\'ultimo anno', giu:'Fino a -60% (2008)', max:'Massimo 5% in più, dentro il satellite (VWCE ne contiene già circa il 10%)', cosa:'Aziende di Cina, India, Taiwan, Brasile e altri Paesi che crescono in fretta.', sat:true},
   {liv:5, n:'Piccole aziende mondiali', es:'SPDR MSCI World Small Cap', isin:'IE00BCBJG560', ter:'0,45%', r:'Circa 7% l\'anno nel lungo periodo, con più oscillazioni', giu:'Fino a -55% (2008)', max:'Massimo 5%, dentro il satellite', cosa:'Migliaia di aziende piccole e medie, che possono crescere più delle grandi.', sat:true},
   {liv:6, n:'Semiconduttori', es:'VanEck Semiconductor', isin:'IE00BMC38736', ter:'0,35%', r:'Molto alto negli ultimi anni, ma non è detto che continui', giu:'Fino a -45% (2022)', max:'Massimo 3%, dentro il satellite', cosa:'Le 25 maggiori aziende di chip, tra cui NVIDIA, TSMC e ASML: il cuore dell\'intelligenza artificiale.', sat:true},
@@ -1609,17 +1627,17 @@ const GLOSS = [
   ['TER', 'Il costo annuo di un ETF, già incluso nel prezzo. VWCE costa lo 0,14%: su 1.000 € sono 1,40 € l\'anno.'],
   ['Bollo', 'Una tassa dello 0,2% l\'anno sul valore del conto titoli. Il broker la trattiene da solo.'],
   ['Minusvalenza', 'Una perdita quando vendi a meno di quanto hai pagato. Il broker la ricorda e la usa per farti pagare meno tasse su guadagni futuri, entro 4 anni.'],
-  ['Satellite', 'La piccola parte del portafoglio, al massimo il 5% per titolo, dove puoi tenere singole aziende come NVIDIA. Si apre solo quando hai più di 2.000 €.']
+  ['Satellite', 'La piccola parte del portafoglio, al massimo il 5% per titolo, dove puoi tenere singole aziende come NVIDIA. Si apre oltre 2.000 € con l\'oro; le singole aziende arrivano oltre 5.000 €.']
 ];
 function fasi(T){
-  const f = S.percorso.fatti, ini = S.diario.some(x => x.ini), pacOk = T.pac.az > 0 && T.pac.obb > 0, sat = T.tot >= 2000;
+  const f = S.percorso.fatti, ini = S.diario.some(x => x.ini), pacOk = T.pac.az > 0 && T.pac.obb > 0, sat = T.tot >= sogliaTit();
   return [
     {t:'Mettiti al sicuro', d:'Fondo di emergenza: 3 mesi di spese da parte.', ok:!!f.emergenza, quando:'Questa settimana'},
     {t:'Apri il conto', d:`Conto su ${brk().n}, con le tasse pagate dal broker.`, ok:!!f.regime, quando:'Questa settimana'},
     {t:'Primo investimento', d:`Versi ${eur(num(S.profilo.iniziale))} e compri i due ETF.`, ok:ini, quando:'Appena il conto è attivo'},
     {t:'Accendi i piani automatici', d:`${eur(num(S.profilo.budget))} al mese che si investono da soli.`, ok:pacOk, quando:'Subito dopo'},
     {t:'Ogni mese, 10 minuti', d:'Il giorno 3 apri INVEST, controlli e premi Fatto.', ok:false, sempre:true, quando:'Ogni mese'},
-    {t:'Le singole aziende', d:'Oltre 2.000 € puoi aggiungere al massimo 2 titoli della watchlist.', ok:false, lock:!sat, quando: sat ? 'Ora puoi' : `Quando superi 2.000 € (oggi ${eur(T.tot)})`},
+    {t:'Le singole aziende', d:`Oltre ${eur(sogliaTit())} puoi aggiungere al massimo 2 titoli della watchlist${oroOn() ? ' (prima, oltre 2.000 €, arriva l\'oro)' : ''}.`, ok:false, lock:!sat, quando: sat ? 'Ora puoi' : `Quando superi ${eur(sogliaTit())} (oggi ${eur(T.tot)})`},
     {t:'Revisione di gennaio', d:'Una volta l\'anno controlli budget, tasse e costi.', ok:false, sempre:true, quando:'Ogni gennaio'}
   ];
 }
