@@ -272,6 +272,20 @@ main.view{min-height:calc(100dvh - 200px)}
 .rung .lv small{font-size:11px;opacity:.85;margin-left:1px}
 .rung-d{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:10px 0}
 .rung-d dt{font-size:12px;color:var(--mute);font-weight:600}.rung-d dd{margin:0;font-size:14px}
+
+.cal{list-style:none;padding:0;margin:0}
+.cal li{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.cal-d{flex:none;width:58px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.cal-d b{display:block;font-size:22px;line-height:1}.cal-d span{font-size:12px;color:var(--mute)}
+.cal li.vicino .cal-d{border-color:#f26b1d;box-shadow:0 0 0 2px #f26b1d33}
+.pan-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.pan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pan-grid span{display:block;font-size:12px;color:var(--mute)}.pan-grid b{font-size:22px;font-variant-numeric:tabular-nums}
+.pan-grid b.neg{color:var(--car)}
+.sema{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:#fff;text-decoration:none}
+.sema i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+.sema.verde i{background:#3ddc84}.sema.giallo i{background:#ffd84a}.sema.rosso i{background:#ff5a4f}
+@media(max-width:520px){.pan-grid{grid-template-columns:1fr 1fr}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -391,6 +405,12 @@ main.view{min-height:calc(100dvh - 200px)}
       <tbody id="posBody"></tbody>
     </table></div>
     <p class="small mute" id="prezziOut"></p>
+    <details class="guide" style="margin-top:12px"><summary>Aggiorna dall'estratto conto del broker</summary>
+      <p class="small">Apri il PDF dell'estratto conto (o la pagina del portafoglio nell'app del broker), seleziona tutto il testo, copialo e incollalo qui. INVEST trova i codici ISIN, le quote e i valori e ti chiede conferma prima di cambiare qualcosa.</p>
+      <textarea id="ecText" placeholder="Incolla qui il testo dell'estratto conto"></textarea>
+      <button type="button" class="ghost" id="ecRead" style="margin-top:8px">Leggi l'estratto conto</button>
+      <div id="ecOut"></div>
+    </details>
     <p class="small mute" id="esempioNote" style="margin-top:8px">Si parte da zero: le posizioni compaiono da sole quando segni come fatte le mosse del mese. Inserisci il numero di quote che vedi nel broker: il pulsante "Aggiorna i valori" cerca i prezzi di oggi e ricalcola tutto da solo.</p>
   </div>
 </section>
@@ -428,6 +448,23 @@ main.view{min-height:calc(100dvh - 200px)}
   </div>
 </section>
 
+<section class="band panel" id="calendario">
+  <div class="wrap">
+    <h2>Calendario fiscale e scadenze</h2>
+    <p class="mute">Le date da non perdere, con quanti giorni mancano. Il promemoria del calendario del telefono le contiene già.</p>
+    <ol class="cal" id="calList"></ol>
+  </div>
+</section>
+<section class="band" id="panico">
+  <div class="wrap gd">
+    <h2>Piano anti-panico</h2>
+    <p class="mute">Scritto adesso, a mente fredda, per i giorni in cui la borsa scende. È la regola che i professionisti rispettano di più.</p>
+    <div class="pan-box" id="panBox"></div>
+    <ol class="gd-steps" id="panSteps"></ol>
+    <button type="button" class="gd-done" id="panBtn">Ho paura e vorrei vendere</button>
+    <p class="small mute" id="panState" style="margin-top:8px"></p>
+  </div>
+</section>
 <section class="band panel" id="proiezione">
   <div class="wrap">
     <h2 id="projTitle">Dove arrivi alla pensione</h2>
@@ -538,6 +575,7 @@ main.view{min-height:calc(100dvh - 200px)}
 <section class="band panel" id="tutor">
   <div class="wrap">
     <h2>Chiedi al tutor</h2>
+    <p class="small mute">Claude è un'intelligenza artificiale, non un consulente finanziario autorizzato: l'ESMA invita a verificare sempre i consigli delle IA prima di investire.</p>
     <p class="mute" id="tutorHint">Qualsiasi dubbio su una mossa, una parola che non conosci o una notizia che ti preoccupa. Il tutor vede il tuo portafoglio e le regole dell'autopilota.</p>
     <div class="chat" id="chat"></div>
     <form id="tutorForm"><label for="tutorQ">La tua domanda</label><textarea id="tutorQ" placeholder="Per esempio: come imposto il PAC su VWCE nel mio broker?"></textarea>
@@ -553,6 +591,26 @@ main.view{min-height:calc(100dvh - 200px)}
   </div>
 </section>
 
+<section class="band" id="sicurezza">
+  <div class="wrap two">
+    <div>
+      <h2>Sicurezza del conto</h2>
+      <ul class="alerts" id="secList"></ul>
+      <h3 style="margin-top:20px">Cosa non compriamo mai</h3>
+      <ul class="alerts" id="vietati"></ul>
+    </div>
+    <div>
+      <h2>Promemoria per la famiglia</h2>
+      <p class="mute">Un foglio da lasciare a chi ami, se un giorno servisse. Niente password: solo dove sono i soldi e chi chiamare.</p>
+      <label for="famBroker">Dove sono gli investimenti</label><input id="famBroker">
+      <label for="famBanca" style="margin-top:8px">Conto da cui partono i bonifici (solo il nome della banca)</label><input id="famBanca" placeholder="Per esempio: la mia banca">
+      <label for="famChi" style="margin-top:8px">Persona di fiducia che sa di questo foglio</label><input id="famChi" placeholder="Nome">
+      <label for="famNote" style="margin-top:8px">Note</label><textarea id="famNote" placeholder="Per esempio: dove trovi i documenti"></textarea>
+      <button type="button" id="famBtn" style="margin-top:10px">Scarica il promemoria</button>
+      <p class="small mute">Mai scrivere qui password, PIN o codici: il broker li rilascia agli eredi con la procedura di successione.</p>
+    </div>
+  </div>
+</section>
 <section class="band panel" id="installa">
   <div class="wrap">
     <h2>Installa INVEST come app</h2>
@@ -579,7 +637,7 @@ main.view{min-height:calc(100dvh - 200px)}
 
 </main>
 <div class="pager" id="pager"><a href="#" id="pgPrev">Indietro</a><a href="#" id="pgNext">Avanti</a></div>
-<footer class="band foot">
+<footer class="band foot"><p class="wrap small">Ogni numero di mercato indica fonte e data. Claude è un'intelligenza artificiale e non un consulente finanziario autorizzato (avviso ESMA ai risparmiatori sull'uso dell'IA per investire).</p>
   <div class="wrap">
     <h3>Ipotesi usate</h3>
     <ul class="small mute" id="ipotesi"></ul>
@@ -614,13 +672,14 @@ const STRUM = [
 const esempio = () => ({
   profilo:{eta:52,pensione:65,budget:100,iniziale:1000,obiettivo:450,rischio:'moderato',regime:'amministrato',broker:'tr'},
   pos:[],
-  auto:{capTitolo:5,banda:5,tranche:4,glide:true},
+  auto:{capTitolo:5,banda:10,tranche:4,glide:true,maxPerdita:15},
   percorso:{fatti:{},quiz:{}},
   diario:[]
 });
 function migra(x){
   const e = esempio();
   x.auto = {...e.auto, ...(x.auto||{})};
+  if(!x.auto.regole21){ if(num(x.auto.banda) === 5) x.auto.banda = 10; x.auto.maxPerdita = x.auto.maxPerdita || 15; x.auto.regole21 = 1; } // regole approvate il 21/12/2026
   x.profilo.fondo = 0; x.profilo.regime = x.profilo.regime || 'amministrato';
   if(num(x.profilo.iniziale) === 500 && !x.diario.some(d => d.ini)) x.profilo.iniziale = 1000;
   if(!x.profilo.broker){ x.profilo.broker = 'tr'; if(x.profilo.iniziale == null) x.profilo.iniziale = 500;
@@ -815,7 +874,7 @@ function render(){
   const A = avvisi(T), ICON = {alta:'!',media:'!',info:'i'};
   $('alerts').innerHTML = A.map(a => `<li class="lv-${a[0]}"><span class="ic" aria-label="${a[0]==='alta'?'Importante':a[0]==='media'?'Attenzione':'Informazione'}">${ICON[a[0]]}</span><div><strong>${esc(a[1])}</strong><span class="small">${esc(a[2])}</span></div></li>`).join('') || '<li class="lv-info"><span class="ic">i</span><div><strong>Tutto in ordine</strong><span class="small">Nessun avviso.</span></div></li>';
   renderRibil(T);
-  renderMosse(T); renderGuida(T); renderHero(T); renderScala(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
+  renderMosse(T); renderGuida(T); renderHero(T); renderScala(); renderCalendario(); renderPanico(); renderSicurezza(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
 
   const anniOriz = Math.round(mesiOriz()/12);
   $('projTitle').textContent = `A ${S.profilo.pensione} anni: ${eur(scB.anni.at(-1).p50)} con il piano, ${eur(scA.anni.at(-1).p50)} continuando così`;
@@ -1049,7 +1108,8 @@ function mosse(T){
   if(new Date().getMonth() === 0 && !S.diario.some(x => x.d.startsWith(mk.slice(0,4)) && x.rev)) M.push({key:'rev-'+mk.slice(0,4), pre:true, t:'Revisione annuale del piano', d:'Aggiorna budget ed età di pensione, controlla il rendiconto fiscale del broker (tasse e minusvalenze da recuperare) e verifica i costi degli ETF e del broker.', perche:'passo 8 del percorso', fatto:() => S.diario.unshift({d:oggi(), t:'Revisione annuale fatta', e:null, rev:true})});
   // ribilanciamento a banda
   const T2 = T; ['az','obb'].forEach(k => { const alt = k==='az'?'obb':'az', dev = T2.w[k] - tg[k];
-    if(T2.tot > 1000 && dev > num(a.banda) && T2.w.tit <= tg.tit + 0.5){ const imp = Math.round(dev/100*T2.tot/10)*10;
+    const annuale = new Date().getMonth() === 0 && dev > 3;
+    if(T2.tot > 1000 && (dev > num(a.banda) || annuale) && T2.w.tit <= tg.tit + 0.5){ const imp = Math.round(dev/100*T2.tot/10)*10;
       M.push({key:'rib-'+k+'-'+mk, t:`Ribilancia: sposta ${eur(imp)} da ${STR[k].nome} a ${STR[alt].nome}`, d:`${TIPI[k].n} è al ${pct(T2.w[k])} contro ${tg[k]}% (banda ±${a.banda} punti).`, perche:'regola di ribilanciamento: si vende ciò che è salito, si compra ciò che è sceso', importo:imp,
         fatto:() => { const f = ensurePos(k), t = ensurePos(alt); f.valore = +(num(f.valore)-imp).toFixed(2); t.valore = +(num(t.valore)+imp).toFixed(2); log(`Ribilanciati ${eur(imp)} da ${STR[k].nome} a ${STR[alt].nome}`, imp); }}); } });
   return M;
@@ -1084,7 +1144,7 @@ function renderRegole(){
     `Nuovi versamenti: vanno prima nella parte più sotto l'obiettivo, così si ribilancia senza vendere e senza tasse.`,
     `Titoli singoli: nessuno sopra il ${CAP()}% del totale, satellite al massimo ${tg.tit}%. Sopra il limite i loro PAC vanno in pausa e l'eccesso si vende in ${S.auto.tranche} tranche mensili.`,
     S.profilo.rischio === 'moderato' && S.auto.sat10 !== false ? `Satellite (oro, emergenti, chip, singole azioni, Bitcoin): 5% fino a 5.000 €, poi 10%, preso dalle azioni globali. Ogni singola voce resta sotto il suo limite della scala del rischio.` : '',
-    `Ribilanciamento con vendita solo se una parte si allontana di più di ${S.auto.banda} punti dall'obiettivo.`,
+    `Prima si ribilancia con i versamenti nuovi, senza vendere. Ribilanciamento con vendita solo se una parte si allontana di più di ${S.auto.banda} punti dall'obiettivo, oppure una volta l'anno a gennaio.`,
     S.auto.glide ? (am > 10 ? `Pensione tra ${am} anni: dai ${num(S.profilo.pensione)-10} anni l'autopilota sposta 2 punti l'anno da azioni a obbligazioni.` : `Pensione tra ${am} anni: obiettivo azioni già ridotto a ${tg.az}%, obbligazioni ${tg.obb}%.`) : 'Riduzione delle azioni verso la pensione: disattivata.',
     `Non decide mai in base a notizie o previsioni: solo pesi, limiti e date.`
   ].filter(Boolean).map(x=>`<li>${x}</li>`).join('');
@@ -1201,7 +1261,8 @@ function renderCosti(){
     ['Cambio valuta sui titoli USA', medio*fx, 'Preferisci titoli e ETF quotati in euro, come ASML ad Amsterdam.']
   ];
   const annuo = righe.reduce((a,r)=>a+r[1],0), totPiano = annuo*anni, totBanca = medio*.02*anni, totRobo = medio*(.0075+.002)*anni + medio*BOLLO*anni;
-  $('costiTitle').textContent = `In ${anni} anni paghi circa ${eur(totPiano)} di costi, contro ${eur(totBanca)} con un fondo bancario`;
+  const terTot = annuo / Math.max(medio, 1) * 100;
+  $('costiTitle').textContent = `Costi del piano ${pct(terTot, 2)} l'anno (tetto 0,30%: ${terTot <= .3 ? 'rispettato' : 'superato'}). In ${anni} anni paghi circa ${eur(totPiano)} di costi, contro ${eur(totBanca)} con un fondo bancario`;
   const mx = Math.max(totPiano, totBanca, totRobo, 1);
   $('costiBars').innerHTML = [['Il tuo piano', totPiano, 'var(--pru)'], ['Robo-advisor tipico', totRobo, 'var(--c-liq)'], ['Fondo bancario tipico', totBanca, 'var(--car)']]
     .map(r => `<div class="srow"><span>${r[0]}</span><div class="track"><div style="width:${r[1]/mx*100}%;background:${r[2]}"></div></div><b>${eur(r[1])}</b></div>`).join('');
@@ -1358,6 +1419,91 @@ function start(hot){
 
 
 
+
+async function salvaFile(nome, tipo, testo){
+  const d = window.claude?.use ? await window.claude.use('downloads').catch(() => null) : null;
+  if(d){ try{ await d.save({filename:nome, data:testo}); return true; }catch(e){ return false; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([testo], {type:tipo})); a.download = nome; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return true;
+}
+/* ---------- regole del 21/12/2026: scadenze, anti-panico, semaforo, sicurezza, famiglia, estratto conto ---------- */
+function scadenze(){
+  const now = new Date(), y = now.getFullYear(), d = (yy, m, g) => new Date(yy, m, g), prox = (m, g) => { const x = d(y, m, g); return x < d(y, now.getMonth(), now.getDate()) ? d(y+1, m, g) : x; };
+  return [
+    {d: prox(11, 15), t:'Minusvalenze in scadenza', c:'Controlla nel rendiconto del broker se hai perdite che scadono a fine anno: se sì, realizza un guadagno su un titolo o un BTP per usarle prima che si perdano.'},
+    {d: prox(11, 31), t:'Bollo sul conto titoli', c:'Il broker trattiene da solo lo 0,2% del valore. Controlla che ci sia liquidità sufficiente sul conto.'},
+    {d: prox(0, 31), t:'Revisione annuale del profilo', c:'Aggiorna età, budget e rischio in Profilo, rifai il questionario e controlla le mosse di gennaio.'},
+    {d: d(2027, 2, 1) > now ? d(2027, 2, 1) : prox(2, 1), t:'Fine del 4% sulla liquidità Trade Republic', c:'Dal 1° marzo 2027 il tasso per i nuovi clienti torna al 2,5%: valuta se spostare parte della liquidità in BTP brevi.'},
+    {d: prox(2, 31), t:'Certificazione fiscale del broker', c:'Scarica dal broker il riepilogo annuale di tasse e minusvalenze e conservalo con i tuoi documenti.'},
+    ...[[2,31],[5,30],[8,30],[11,31]].map(([m,g]) => ({d: prox(m, g), t:'Semaforo trimestrale dell\'obiettivo', c:'Apri Analisi e guarda il semaforo: confronta il portafoglio con l\'inflazione e con il portafoglio di riferimento.', q:1}))
+  ].sort((a, b) => a.d - b.d).filter((x, i, A) => !x.q || A.findIndex(z => z.q) === i);
+}
+function renderCalendario(){
+  const oggiD = new Date(); oggiD.setHours(0,0,0,0);
+  $('calList').innerHTML = scadenze().map(s => { const g = Math.round((s.d - oggiD) / 864e5);
+    return `<li class="${g <= 30 ? 'vicino' : ''}"><div class="cal-d"><b>${s.d.getDate()}</b><span>${esc(MESI[s.d.getMonth()].slice(0,3))} ${s.d.getFullYear()}</span></div><div><b>${esc(s.t)}</b> <span class="small mute">· ${g === 0 ? 'oggi' : g === 1 ? 'domani' : 'tra ' + g + ' giorni'}</span><br><span class="small">${esc(s.c)}</span></div></li>`; }).join('');
+}
+function caduta(){ const st = (S.storia || []).map(x => x.v), T = totali(); if(!st.length || !T.tot) return 0; const mx = Math.max(...st, T.tot); return mx > 0 ? (mx - T.tot) / mx * 100 : 0; }
+function renderPanico(){
+  const T = totali(), cd = caduta(), lim = num(S.auto.maxPerdita) || 15, tg = target();
+  const c08 = K.reduce((a, k) => a + tg[k]/100 * CRISI.c2008.d[k], 0);
+  const pausa = S.panico && Date.now() - S.panico < 48*36e5, ore = pausa ? Math.ceil((48*36e5 - (Date.now() - S.panico)) / 36e5) : 0;
+  $('panBox').innerHTML = `<div class="pan-grid"><div><span>Calo dal massimo, oggi</span><b class="${cd >= lim ? 'neg' : ''}">${pct(-cd)}</b></div><div><span>Soglia di allarme</span><b>${pct(-lim)}</b></div><div><span>Nel 2008 il piano avrebbe perso</span><b>${pct(c08)}</b></div></div>
+    <p class="small">${cd >= lim ? 'Il portafoglio è sceso oltre la soglia: è il momento di seguire il piano qui sotto, non di vendere.' : `Sopra la soglia del ${lim}% INVEST ti mostra questo piano e blocca per 48 ore le mosse fuori dalle regole. Ricorda che in una crisi come il 2008 il piano può scendere anche del ${Math.round(-c08)}%: è normale e si è sempre recuperato, ma servono anni.`}</p>`;
+  $('panSteps').innerHTML = ['Non vendere oggi. Le decisioni prese con la paura sono quasi sempre sbagliate.', 'Continua i PAC: compri a prezzi più bassi, ed è così che si recupera prima.', 'Il tuo fondo di emergenza è separato: non ti serve toccare gli investimenti.', 'Se l\'autopilota propone un ribilanciamento, cioè comprare azioni, seguilo: è comprare a sconto.', 'Guarda lo stress test: tutte le grandi crisi sono state recuperate, dai 6 mesi del Covid ai 5 anni del 2008.', 'Dopo 48 ore, se vuoi ancora cambiare il piano, parlane con il tutor e rifai il questionario di rischio.'].map(x => `<li><span>${esc(x)}</span></li>`).join('');
+  $('panBtn').textContent = pausa ? `Pausa attiva: ancora ${ore} ore` : 'Ho paura e vorrei vendere';
+  $('panState').textContent = pausa ? 'In questa pausa INVEST non ti propone vendite fuori dalle regole. Rileggi il piano e torna tra poco.' : '';
+}
+$('panBtn').addEventListener('click', () => { if(S.panico && Date.now() - S.panico < 48*36e5) return; change(() => { S.panico = Date.now(); log('Pausa anti-panico di 48 ore', null); }); toast('Pausa di 48 ore attivata. Respira: il piano è fatto per questi momenti.'); });
+function semaforo(){
+  if(!lastSc) return null; const p = lastSc.scB.prob;
+  return p >= .6 ? {c:'verde', t:'Sei in linea con l\'obiettivo'} : p >= .3 ? {c:'giallo', t:'Sei a metà strada: alzare il budget aiuta'} : {c:'rosso', t:'Con questo budget l\'obiettivo è lontano'};
+}
+const SEC = [
+  'Attiva l\'autenticazione a due fattori e il blocco con impronta o volto nell\'app del broker.',
+  'Il broker non ti chiederà mai PIN o codici per telefono, SMS, email o WhatsApp: chi lo fa è un truffatore.',
+  'Apri il broker solo dall\'app ufficiale o digitando tu l\'indirizzo, mai da link ricevuti.',
+  'Prima di usare un intermediario, verifica che sia nei registri ufficiali: Consob per l\'Italia, BaFin per la Germania (Trade Republic).',
+  'Bonifici solo da e verso conti intestati a te.',
+  'Diffida di chi promette rendimenti garantiti alti, gruppi di "trading" sui social e consulenti mai visti.'
+];
+const VIETATI = [
+  'Prodotti a leva, CFD, opzioni e vendite allo scoperto.',
+  'Certificati complessi e prodotti strutturati che non capisci in una frase.',
+  'ETF non UCITS o non armonizzati (tranne il Bitcoin ETP, massimo 2%).',
+  'Fondi con costi sopra l\'1% l\'anno: il tetto dei costi del piano è lo 0,30% l\'anno.',
+  'Criptovalute fuori da un ETP regolato, e oltre il 2% del portafoglio.',
+  'Qualsiasi titolo consigliato da sconosciuti, influencer o messaggi non richiesti.'
+];
+function renderSicurezza(){
+  $('secList').innerHTML = SEC.map(x => `<li class="info"><span>${esc(x)}</span></li>`).join('') + '<li class="info"><span>Registri: <a href="https://www.consob.it/web/area-pubblica/albi-ed-elenchi" target="_blank" rel="noopener">Consob</a> · <a href="https://portal.mvp.bafin.de/database/InstInfo/" target="_blank" rel="noopener">BaFin</a></span></li>';
+  $('vietati').innerHTML = VIETATI.map(x => `<li class="warn"><span>${esc(x)}</span></li>`).join('');
+  const f = S.famiglia || {}; if(document.activeElement?.id?.startsWith('fam') !== true){ $('famBroker').value = f.broker ?? (brk().n + (S.profilo.broker === 'tr' ? ' (app e sito traderepublic.com)' : '')); $('famBanca').value = f.banca || ''; $('famChi').value = f.chi || ''; $('famNote').value = f.note || ''; }
+}
+['famBroker','famBanca','famChi','famNote'].forEach(id => $(id).addEventListener('input', () => { S.famiglia = {broker:$('famBroker').value, banca:$('famBanca').value, chi:$('famChi').value, note:$('famNote').value}; queueSave(); }));
+$('famBtn').addEventListener('click', () => {
+  const f = S.famiglia || {}, T = totali();
+  const txt = ['PROMEMORIA PER LA FAMIGLIA', '', 'Investimenti presso: ' + ($('famBroker').value || brk().n), 'Bonifici dal conto presso: ' + ($('famBanca').value || '-'), 'Persona di fiducia informata: ' + ($('famChi').value || '-'), 'Valore indicativo al ' + dataIt(oggi()) + ': ' + eur(T.tot), '', 'Cosa contiene: ' + (S.pos.map(p => p.nome).join(', ') || 'ETF e titoli di Stato'), '', 'Cosa fare: contattare il servizio clienti del broker con il certificato di morte; il broker avvia la procedura di successione e trasferisce i titoli agli eredi. Le password non servono e non sono scritte qui.', '', 'Note: ' + ($('famNote').value || '-')].join('\r\n');
+  salvaFile('promemoria-famiglia.txt', 'text/plain', txt).then(ok => toast(ok ? 'Promemoria scaricato: stampalo o conservalo con i tuoi documenti.' : 'Salvataggio annullato.'));
+});
+let ecTrovati = [];
+$('ecRead').addEventListener('click', () => {
+  const t = $('ecText').value; ecTrovati = [];
+  const re = /\b([A-Z]{2}[A-Z0-9]{9}\d)\b/g; let m;
+  while((m = re.exec(t))){ const isin = m[1]; if(ecTrovati.some(x => x.isin === isin)) continue;
+    const vicino = t.slice(m.index, m.index + 260).replace(/\./g, '').replace(',', '.');
+    const nums = (vicino.slice(12).match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(n => n > 0);
+    const valore = nums.length ? Math.max(...nums) : 0, quote = nums.find(n => n !== valore && n < valore) || 0;
+    ecTrovati.push({isin, quote, valore}); }
+  if(!ecTrovati.length){ $('ecOut').innerHTML = '<p class="small">Non ho trovato codici ISIN nel testo. Prova a copiare la pagina del portafoglio.</p>'; return; }
+  $('ecOut').innerHTML = `<p class="small">Ho trovato questo. Controlla i numeri e correggili se serve:</p><div class="scroll"><table><thead><tr><th>ISIN</th><th>Nome in INVEST</th><th class="num">Quote</th><th class="num">Valore (€)</th></tr></thead><tbody>${ecTrovati.map((x, i) => { const p = S.pos.find(q => q.isin === x.isin); return `<tr><td>${esc(x.isin)}</td><td>${esc(p ? p.nome : 'Nuova posizione')}</td><td class="num"><input data-ecq="${i}" inputmode="decimal" value="${x.quote}"></td><td class="num"><input data-ecv="${i}" inputmode="decimal" value="${x.valore}"></td></tr>`; }).join('')}</tbody></table></div><button type="button" id="ecOk" style="margin-top:8px">Conferma e aggiorna il portafoglio</button>`;
+});
+$('ecOut').addEventListener('click', e => { if(e.target.id !== 'ecOk') return;
+  document.querySelectorAll('[data-ecq]').forEach(i => ecTrovati[+i.dataset.ecq].quote = num(i.value)); document.querySelectorAll('[data-ecv]').forEach(i => ecTrovati[+i.dataset.ecv].valore = num(i.value));
+  change(() => { ecTrovati.forEach(x => { let p = S.pos.find(q => q.isin === x.isin); const tipo = x.isin === STR.az.isin ? 'az' : x.isin === STR.obb.isin || x.isin.startsWith('IT') ? 'obb' : 'tit';
+    if(!p){ p = {id:'p'+Date.now().toString(36)+x.isin.slice(-4), nome: tipo === 'az' ? STR.az.nome : tipo === 'obb' && x.isin === STR.obb.isin ? STR.obb.nome : x.isin, isin:x.isin, tipo, valore:0, rend:0, pac:0}; S.pos.push(p); }
+    p.valore = +x.valore.toFixed(2); if(x.quote) { p.q = x.quote; p.prezzo = +(x.valore / x.quote).toFixed(4); } }); log('Posizioni aggiornate dall\'estratto conto', null); });
+  $('ecOut').innerHTML = '<p class="small">Fatto: posizioni aggiornate. Puoi annullare con "Annulla".</p>'; $('ecText').value = ''; });
+
 /* ---------- scala del rischio ---------- */
 const SCALA = [
   {liv:1, n:'Liquidità che rende', es:'Conto Trade Republic', isin:'', ter:'gratis', r:'4% lordo fino al 1/3/2027 (nuovi clienti, fino a 20.000 €), poi 2,5%', giu:'Nessuna perdita: garantita fino a 100.000 €', max:'Il fondo di emergenza e la liquidità in attesa dei BTP', cosa:'I soldi restano sul conto e maturano interessi ogni mese. È il posto giusto per il fondo di emergenza.', sat:false, fonte:'https://www.finanzadigitale.com/news/trade-republic-interessi-4-percento/'},
@@ -1401,6 +1547,8 @@ function renderHero(T){
     <div class="hc-val">${esc(eur(T.tot))}</div>
     <div class="hc-sub">${T.tot ? (vers ? `Versati ${esc(eur(vers))} · ${T.tot >= vers ? '+' : ''}${esc(eur(T.tot - vers))}` : 'Aggiorna i valori dal broker nella scheda Posizioni') : `Si parte: ${esc(eur(num(S.profilo.iniziale)))} in arrivo, poi ${esc(eur(num(S.profilo.budget)))} al mese`}</div>
     ${spark}
+    ${(() => { const s = semaforo(); return s ? `<div class="sema ${s.c}"><i aria-hidden="true"></i><span>Obiettivo 2036: <b>${esc(s.t)}</b></span></div>` : ''; })()}
+    ${caduta() >= (num(S.auto.maxPerdita) || 15) ? '<a class="sema rosso" href="#panico"><i aria-hidden="true"></i><span><b>La borsa è scesa: apri il piano anti-panico</b></span></a>' : ''}
     <div class="hc-grid"><div><span>Rendita stimata alla pensione</span><b>${esc(eur(r))}<small>/mese</small></b></div><div><span>Prossimo controllo</span><b>${nx.getDate()} ${esc(MESI[nx.getMonth()])}</b></div></div>`;
 }
 
@@ -1478,7 +1626,7 @@ function renderGloss(){ $('glossList').innerHTML = GLOSS.map(g => `<li><b>${esc(
 renderGloss();
 
 /* ---------- schermate ---------- */
-const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["scala", "Scala del rischio"], ["watchlist", "Titoli singoli"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["installa", "Installa"]]}];
+const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["calendario", "Scadenze"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["panico", "Anti-panico"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["scala", "Scala del rischio"], ["watchlist", "Titoli singoli"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["sicurezza", "Sicurezza e famiglia"], ["installa", "Installa"]]}];
 const PAGES = VIEWS.flatMap(v => v.s.map(([id, n]) => ({id, n, v:v.id})));
 let curPage = null;
 function vai(id, inner){
@@ -1521,7 +1669,7 @@ const CLAUDE_URL = 'https://claude.ai/new?q=';
 function apriClaude(testo){ const t = String(testo).slice(0, 7000); window.open(CLAUDE_URL + encodeURIComponent(t), '_blank', 'noopener'); }
 async function caricaFeed(){
   try{ const r = await fetch('dati.json', {cache:'no-store'}); if(!r.ok) throw 0; FEED = await r.json(); }catch(e){ return; }
-  if(FEED && typeof FEED.messaggio === 'string' && FEED.messaggio){ $('feedTxt').textContent = FEED.messaggio.slice(0, 600); $('feedDate').textContent = FEED.aggiornato ? 'Controllo di Claude del ' + dataIt(FEED.aggiornato) : ''; $('feedBox').hidden = false; }
+  if(FEED && typeof FEED.messaggio === 'string' && FEED.messaggio){ $('feedTxt').textContent = FEED.messaggio.slice(0, 600); $('feedDate').textContent = FEED.aggiornato ? 'Controllo di Claude del ' + dataIt(FEED.aggiornato) + (Date.now() - new Date(FEED.aggiornato + 'T20:00:00') > 864e5 ? ' · attenzione: dati di più di 24 ore fa' : '') : ''; $('feedBox').hidden = false; }
 }
 function standalone(){
   caricaFeed();
@@ -1549,7 +1697,7 @@ function standalone(){
 }
 if('serviceWorker' in navigator && !window.claude) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* backup su file, promemoria, aggiornamenti */
-function scarica(nome, tipo, testo){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([testo], {type:tipo})); a.download = nome; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function scarica(nome, tipo, testo){ salvaFile(nome, tipo, testo); }
 $('bkFile').addEventListener('click', () => { scarica('invest-backup-' + oggi() + '.json', 'application/json', JSON.stringify(S, null, 1)); toast('File di backup salvato nei Download.'); });
 $('bkOpen').addEventListener('click', () => $('bkInput').click());
 $('bkInput').addEventListener('change', async e => { const f = e.target.files?.[0]; e.target.value = ''; if(!f) return;
