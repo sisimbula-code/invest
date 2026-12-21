@@ -286,6 +286,11 @@ main.view{min-height:calc(100dvh - 200px)}
 .sema i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
 .sema.verde i{background:#3ddc84}.sema.giallo i{background:#ffd84a}.sema.rosso i{background:#ff5a4f}
 @media(max-width:520px){.pan-grid{grid-template-columns:1fr 1fr}}
+
+.rend{margin:20px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.rend h3{margin:0 0 4px}.rend h4{margin:16px 0 6px}
+.rend tr.cur td{font-weight:700;background:light-dark(#fff4ec,#2a1d14)}
+.rend ol{padding-left:20px;margin:0}.rend li{margin-bottom:6px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -471,6 +476,7 @@ main.view{min-height:calc(100dvh - 200px)}
     <p class="mute" id="projSub"></p>
     <div class="legend" id="chartLegend"></div>
     <div class="chartbox"><svg id="chart" aria-label="Proiezione del capitale"></svg><div class="tip" id="tip"></div></div>
+    <div class="rend" id="rendBox"></div>
     <details><summary>Vedi i numeri in tabella</summary>
       <div class="scroll"><table id="projTable"></table></div>
     </details>
@@ -650,9 +656,9 @@ main.view{min-height:calc(100dvh - 200px)}
 {
 const TIPI = {
   az:  {n:'ETF azionario globale', c:'--c-az', mu:.065, s:.15},
-  obb: {n:'Obbligazioni e BTP',    c:'--c-obb', mu:.03, s:.05},
+  obb: {n:'Obbligazioni e BTP',    c:'--c-obb', mu:.035, s:.05}, // BTP 10 anni 4,18% e obbligazioni globali coperte ~3,5% (dic 2026)
   tit: {n:'Titoli singoli',        c:'--c-tit', mu:.07, s:.38},
-  liq: {n:'Liquidità',             c:'--c-liq', mu:.02, s:.005}
+  liq: {n:'Liquidità',             c:'--c-liq', mu:.025, s:.005} // tasso base Trade Republic 2,5%
 };
 const K = Object.keys(TIPI);
 const RISCHI = {
@@ -721,7 +727,13 @@ function muSig(w){
 }
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function gauss(r){ let u = 0, v = 0; while(!u) u = r(); v = r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+const SIMC = new Map();
 function simula(w, start, mensile, mesi, n=1000){
+  const ck = [K.map(k => w[k]).join(','), Math.round(start), Math.round(mensile*100), mesi, n].join('|');
+  if(SIMC.has(ck)) return SIMC.get(ck);
+  const out = simula0(w, start, mensile, mesi, n); if(SIMC.size > 80) SIMC.clear(); SIMC.set(ck, out); return out;
+}
+function simula0(w, start, mensile, mesi, n=1000){
   const {mu, s} = muSig(w);
   const mr = Math.log((1+mu)/(1+INFL))/12 - s*s/24, ms = s/Math.sqrt(12);
   const r = rng(42), anni = Math.ceil(mesi/12), per = Array.from({length:anni+1},()=>[]), fin = [], versato = start + mensile*mesi;
@@ -874,7 +886,7 @@ function render(){
   const A = avvisi(T), ICON = {alta:'!',media:'!',info:'i'};
   $('alerts').innerHTML = A.map(a => `<li class="lv-${a[0]}"><span class="ic" aria-label="${a[0]==='alta'?'Importante':a[0]==='media'?'Attenzione':'Informazione'}">${ICON[a[0]]}</span><div><strong>${esc(a[1])}</strong><span class="small">${esc(a[2])}</span></div></li>`).join('') || '<li class="lv-info"><span class="ic">i</span><div><strong>Tutto in ordine</strong><span class="small">Nessun avviso.</span></div></li>';
   renderRibil(T);
-  renderMosse(T); renderGuida(T); renderHero(T); renderScala(); renderCalendario(); renderPanico(); renderSicurezza(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
+  renderMosse(T); renderGuida(T); renderHero(T); renderRend(T); renderScala(); renderCalendario(); renderPanico(); renderSicurezza(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
 
   const anniOriz = Math.round(mesiOriz()/12);
   $('projTitle').textContent = `A ${S.profilo.pensione} anni: ${eur(scB.anni.at(-1).p50)} con il piano, ${eur(scA.anni.at(-1).p50)} continuando così`;
@@ -886,7 +898,7 @@ function render(){
 
   $('ipotesi').innerHTML = [
     `Rendimenti annui attesi prima dell'inflazione: ETF azionario globale ${pct(TIPI.az.mu*100,1)} (oscillazione ${pct(TIPI.az.s*100)}), obbligazioni ${pct(TIPI.obb.mu*100,1)} (${pct(TIPI.obb.s*100)}), titolo singolo ${pct(TIPI.tit.mu*100,1)} (${pct(TIPI.tit.s*100)}), liquidità ${pct(TIPI.liq.mu*100,1)}. Stime prudenti di lungo periodo, non previsioni.`,
-    `Costi medi dello 0,2% l'anno più il bollo dello 0,2% sul conto titoli, inflazione media al 3%. Il portafoglio viene ribilanciato verso l'allocazione scelta; "continuando così" mantiene i pesi di oggi.`,
+    `Costi medi dello 0,2% l'anno più il bollo dello 0,2% sul conto titoli, inflazione media al 3% sugli anni del piano (oggi è più alta: 5,4% a novembre 2026 secondo l'ISTAT, ma la BCE punta al 2% e sta alzando i tassi). Il portafoglio viene ribilanciato verso l'allocazione scelta; "continuando così" mantiene i pesi di oggi.`,
     `1.000 scenari simulati mese per mese, con correlazione tra azioni globali e titoli singoli di 0,7.`,
     `Tasse: 26% sui guadagni, 12,5% sulla parte in BTP. In regime amministrato le trattiene il broker alla fonte e le minusvalenze su azioni vengono compensate in automatico con le plusvalenze diverse entro 4 anni.`,
     `Rendita: il capitale netto viene consumato in ${ANNI_RENDITA} anni con un rendimento reale dell'1%. Una rendita a vita da assicurazione darebbe un importo diverso.`,
@@ -1079,7 +1091,7 @@ function mosse(T){
       fatto:() => { ['az','obb','liq'].forEach(x => { if(sp[x] > 0){ const t = ensurePos(x); t.valore = +(num(t.valore) + sp[x]).toFixed(2); } }); S.diario.unshift({d:oggi(), t:`Versati e investiti ${eur(ini)}`, e:ini, ini:true}); }}); }
   // PAC
   const rp = ripartizione(T), titPac = T.pac.tit, satPieno = T.w.tit > tg.tit;
-  posPer('tit').filter(p => num(p.pac) > 0 && satPieno).forEach(p => M.push({key:'stop-'+p.id, t:`Metti in pausa il PAC su ${p.nome}`, d:`Da ${eur(num(p.pac))} a 0 € al mese, prima del prossimo addebito (4 gennaio). Non vendere ancora. La quota dei titoli singoli è al ${pct(T.w.tit)}, il limite è ${tg.tit}%.`, perche:'passo 6: i nuovi soldi vanno dove manca', importo:-num(p.pac),
+  posPer('tit').filter(p => num(p.pac) > 0 && satPieno).forEach(p => M.push({key:'stop-'+p.id, t:`Metti in pausa il PAC su ${p.nome}`, d:`Da ${eur(num(p.pac))} a 0 € al mese, prima del prossimo addebito del piano. Non vendere ancora. La quota dei titoli singoli è al ${pct(T.w.tit)}, il limite è ${tg.tit}%.`, perche:'passo 6: i nuovi soldi vanno dove manca', importo:-num(p.pac),
     fatto:() => { const q = S.pos.find(x=>x.id===p.id); if(q){ q.pac = 0; } log(`PAC ${p.nome} in pausa`, 0); }}));
   ['az','obb','liq'].forEach(k => { const att = T.pac[k], vuoi = rp[k]; if(Math.abs(att - vuoi) < 5 || (k==='liq' && vuoi < 10 && att === 0)) return;
     const nuovo = !posPer(k).some(p=>num(p.pac)>0);
@@ -1091,7 +1103,7 @@ function mosse(T){
   const giaVenduto = id => S.diario.some(x => x.d.startsWith(mk) && x.v === id);
   const fattiTr = id => S.diario.filter(x => x.v === id).length;
   const prontoVendite = fatti.emergenza && fatti.regime && !posPer('tit').some(p => num(p.pac) > 0 && satPieno);
-  if(!prontoVendite && posPer('tit').some(p => T.tot && num(p.valore) > 2*CAP()/100*T.tot)) M.push({key:'attesa-vendite', pre:true, locked:true, t:'Poi: ridurre i titoli singoli a tranche', d:'La vendita a tranche di Anthropic parte dopo il fondo di emergenza, la verifica del regime amministrato e la pausa dei PAC sui titoli. L\'autopilota la sblocca da solo.', perche:'prima la sicurezza, poi la diversificazione', fatto:null});
+  if(!prontoVendite && posPer('tit').some(p => T.tot && num(p.valore) > 2*CAP()/100*T.tot)) M.push({key:'attesa-vendite', pre:true, locked:true, t:'Poi: ridurre i titoli singoli a tranche', d:'La vendita a tranche dei titoli singoli parte dopo il fondo di emergenza, la verifica del regime amministrato e la pausa dei PAC sui titoli. L\'autopilota la sblocca da solo.', perche:'prima la sicurezza, poi la diversificazione', fatto:null});
   if(prontoVendite) posPer('tit').forEach(p => { const cap = CAP()/100*T.tot, ecc = num(p.valore) - cap; if(ecc < 50 || giaVenduto(p.id) || (num(p.valore) <= 2*cap && !fattiTr(p.id))) return;
     const rimaste = Math.max(1, num(a.tranche) - fattiTr(p.id)), imp = Math.round(ecc/rimaste/10)*10, k = fattiTr(p.id)+1;
     const sp = splitCore(imp), g = num(p.rend)/(100+num(p.rend)), plus = imp*g;
@@ -1503,6 +1515,27 @@ $('ecOut').addEventListener('click', e => { if(e.target.id !== 'ecOk') return;
     if(!p){ p = {id:'p'+Date.now().toString(36)+x.isin.slice(-4), nome: tipo === 'az' ? STR.az.nome : tipo === 'obb' && x.isin === STR.obb.isin ? STR.obb.nome : x.isin, isin:x.isin, tipo, valore:0, rend:0, pac:0}; S.pos.push(p); }
     p.valore = +x.valore.toFixed(2); if(x.quote) { p.q = x.quote; p.prezzo = +(x.valore / x.quote).toFixed(4); } }); log('Posizioni aggiornate dall\'estratto conto', null); });
   $('ecOut').innerHTML = '<p class="small">Fatto: posizioni aggiornate. Puoi annullare con "Annulla".</p>'; $('ecText').value = ''; });
+
+
+/* ---------- rendimento: cosa rende il piano e come migliorarlo ---------- */
+function targetPer(r){ const o = S.profilo.rischio; S.profilo.rischio = r; const t = target(); S.profilo.rischio = o; return t; }
+function renderRend(T){
+  const bud = num(S.profilo.budget), righe = ['prudente', 'moderato', 'dinamico'].map(r => { const w = targetPer(r), ms = muSig(w), sc = scenario(w, T.tot, bud);
+    const c08 = K.reduce((a, k) => a + w[k]/100 * CRISI.c2008.d[k], 0);
+    return {r, n: RISCHI[r].n, lordo: ms.mu + COSTI + BOLLO, netto: ms.mu, reale: (1 + ms.mu*(1-.24)) / (1 + INFL) - 1, rend: sc.rMed, bassa: sc.rBassa, prob: sc.prob, c08}; });
+  const tg = target(), piu = scenario(tg, T.tot, bud + 50), base = scenario(tg, T.tot, bud);
+  $('rendBox').innerHTML = `<h3>Quanto rende il piano, davvero</h3>
+    <p class="small mute">Rendimento medio atteso all'anno: prima dei costi, dopo costi e bollo, e in potere d'acquisto dopo tasse e inflazione. Sotto, la rendita mensile in euro di oggi.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Profilo</th><th class="num">Lordo</th><th class="num">Dopo i costi</th><th class="num">Reale netto</th><th class="num">Rendita media</th><th class="num">Nel 10% peggiore</th><th class="num">Calo tipo 2008</th></tr></thead><tbody>
+    ${righe.map(x => `<tr class="${x.r === S.profilo.rischio ? 'cur' : ''}"><td>${esc(x.n)}${x.r === S.profilo.rischio ? ' (il tuo)' : ''}</td><td class="num">${pct(x.lordo*100, 1)}</td><td class="num">${pct(x.netto*100, 1)}</td><td class="num">${pct(x.reale*100, 1)}</td><td class="num">${eur(x.rend)}</td><td class="num">${eur(x.bassa)}</td><td class="num">${pct(x.c08)}</td></tr>`).join('')}</tbody></table></div>
+    <h4>Le leve che fanno rendere di più, in ordine di efficacia</h4>
+    <ol class="small">
+      <li><b>Versare di più.</b> Con 50 € al mese in più la rendita media passa da ${eur(base.rMed)} a ${eur(piu.rMed)} al mese, senza aggiungere rischio.</li>
+      <li><b>Non lasciare soldi fermi.</b> La liquidità su Trade Republic rende il 4% lordo fino al 1° marzo 2027 (poi il 2,5%); oltre il fondo di emergenza, ogni 1.000 € vanno in BTP, che pagano solo il 12,5% di tasse.</li>
+      <li><b>Costi al minimo.</b> Il piano costa circa lo 0,4% l'anno con il bollo; un fondo bancario costa il 2%: su ${Math.round(mesiOriz()/12)} anni è la differenza più grande dopo i versamenti.</li>
+      <li><b>Più azioni.</b> Il profilo dinamico renderebbe ${pct((righe[2].netto - righe[1].netto)*100, 1)} in più all'anno, ma in una crisi come il 2008 scenderebbe del ${Math.round(-righe[2].c08)}% invece del ${Math.round(-righe[1].c08)}%. È una tua scelta, nel Profilo.</li>
+    </ol>`;
+}
 
 /* ---------- scala del rischio ---------- */
 const SCALA = [
