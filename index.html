@@ -391,7 +391,7 @@ main.view{min-height:calc(100dvh - 200px)}
     <div class="grid" style="margin-top:14px">
       <div><label for="eta">Età oggi</label><input id="eta" type="number" min="18" max="80" step="1" inputmode="numeric"></div>
       <div><label for="pensione">Età di pensione</label><input id="pensione" type="number" min="50" max="75" step="1" inputmode="numeric"></div>
-      <div><label for="budget">Budget mensile da investire (€)</label><input id="budget" type="number" min="0" step="10" inputmode="decimal"></div>
+      <div><label for="budget">Budget mensile da investire (€)</label><input id="budget" type="number" min="0" step="10" inputmode="decimal"><label for="aumento" class="small" style="margin-top:6px">Aumento del versamento ogni anno (%): 0 = sempre uguale</label><input id="aumento" type="number" min="0" max="15" step="0.5" inputmode="decimal"></div>
       <div><label for="obiettivo">Rendita desiderata (€/mese)</label><input id="obiettivo" type="number" min="0" step="10" inputmode="decimal"></div>
       <div><label for="iniziale">Capitale iniziale (€)</label><input id="iniziale" type="number" min="0" step="50" inputmode="decimal"></div>
       <div><label for="broker">Broker</label><select id="broker"><option value="tr">Trade Republic</option><option value="directa">Directa</option><option value="fineco">Fineco</option><option value="altro">Altro</option></select></div>
@@ -728,29 +728,32 @@ function muSig(w){
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function gauss(r){ let u = 0, v = 0; while(!u) u = r(); v = r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
 const SIMC = new Map();
+function aumentoV(){ const a = S.profilo.aumento; return a == null ? (S.profilo.indicizza ? 3 : 5) : num(a); }
 function simula(w, start, mensile, mesi, n=1000){
-  const ck = [K.map(k => w[k]).join(','), Math.round(start), Math.round(mensile*100), mesi, n].join('|');
+  const ck = [K.map(k => w[k]).join(','), Math.round(start), Math.round(mensile*100), mesi, n, aumentoV()].join('|');
   if(SIMC.has(ck)) return SIMC.get(ck);
   const out = simula0(w, start, mensile, mesi, n); if(SIMC.size > 80) SIMC.clear(); SIMC.set(ck, out); return out;
 }
 function simula0(w, start, mensile, mesi, n=1000){
   const {mu, s} = muSig(w);
-  const mr = Math.log((1+mu)/(1+INFL))/12 - s*s/24, ms = s/Math.sqrt(12);
-  const r = rng(42), anni = Math.ceil(mesi/12), per = Array.from({length:anni+1},()=>[]), fin = [], versato = start + mensile*mesi;
+  const mr = Math.log(1+mu)/12 - s*s/24, ms = s/Math.sqrt(12), g = aumentoV()/100;
+  const dep = m => mensile * Math.pow(1+g, Math.floor((m-1)/12)), defl = m => Math.pow(1+INFL, m/12);
+  let versato = start; for(let m=1;m<=mesi;m++) versato += dep(m);
+  const r = rng(42), anni = Math.ceil(mesi/12), per = Array.from({length:anni+1},()=>[]), fin = [];
   for(let i=0;i<n;i++){
     let c = start; per[0].push(c);
-    for(let m=1;m<=mesi;m++){ c = c*Math.exp(mr + ms*gauss(r)) + mensile; if(m%12===0||m===mesi) per[Math.ceil(m/12)].push(c); }
+    for(let m=1;m<=mesi;m++){ c = c*Math.exp(mr + ms*gauss(r)) + dep(m); if(m%12===0||m===mesi) per[Math.ceil(m/12)].push(c / defl(m)); }
     fin.push(c);
   }
   const q = (arr,p) => { const a = arr.slice().sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.floor(p*a.length))]; };
-  return {anni: per.map(a => ({p10:q(a,.1), p50:q(a,.5), p90:q(a,.9)})), fin, versato, mu, s};
+  return {anni: per.map(a => ({p10:q(a,.1), p50:q(a,.5), p90:q(a,.9)})), fin, versato, mu, s, def: defl(mesi), finNettoMed: netto(q(fin,.5), versato)};
 }
 function netto(c, versato){ return c - TASSA*Math.max(0, c - versato)*0.85; } // 0,85: parte dei guadagni da BTP tassata al 12,5%, stima
 function rendita(c){ const r = R_RENDITA/12, n = ANNI_RENDITA*12; return c*r/(1-Math.pow(1+r,-n)); }
 function mesiOriz(){ return Math.max(12, Math.round((num(S.profilo.pensione) - num(S.profilo.eta))*12)); }
 function scenario(w, start, mensile){
   const sim = simula(w, start, mensile, mesiOriz());
-  const sorted = sim.fin.map(c => rendita(netto(c, sim.versato))).sort((a,b)=>a-b);
+  const sorted = sim.fin.map(c => rendita(netto(c, sim.versato) / sim.def)).sort((a,b)=>a-b);
   const obiettivo = Math.max(0, num(S.profilo.obiettivo) - num(S.profilo.fondo));
   const prob = sorted.filter(x => x >= obiettivo).length / sorted.length;
   return {...sim, rMed: sorted[Math.floor(sorted.length*.5)], rBassa: sorted[Math.floor(sorted.length*.1)], prob};
@@ -761,7 +764,7 @@ function serveMensile(w, start){
   for(let i=0;i<22;i++){
     const m = (lo+hi)/2, sim = simula(w, start, m, mesi, 300);
     const med = sim.fin.slice().sort((a,b)=>a-b)[150];
-    rendita(netto(med, start + m*mesi)) >= obiettivo ? hi = m : lo = m;
+    rendita(netto(med, sim.versato) / sim.def) >= obiettivo ? hi = m : lo = m;
   }
   return hi;
 }
@@ -890,7 +893,7 @@ function render(){
 
   const anniOriz = Math.round(mesiOriz()/12);
   $('projTitle').textContent = `A ${S.profilo.pensione} anni: ${eur(scB.anni.at(-1).p50)} con il piano, ${eur(scA.anni.at(-1).p50)} continuando così`;
-  $('projSub').textContent = `Capitale in euro di oggi tra ${anniOriz} anni. La linea è lo scenario centrale, la fascia va dal 10% di casi peggiori al 10% migliori. Rendimento atteso del piano ${pct((scB.mu)*100,1)} l'anno con oscillazione tipica del ${pct(scB.s*100)}; continuando così ${pct(scA.mu*100,1)} con oscillazione del ${pct(scA.s*100)}.`;
+  $('projSub').textContent = `Capitale finale stimato, dopo le tasse: ${eur(scB.finNettoMed)} in euro di allora, cioè ${eur(scB.finNettoMed / scB.def)} in euro di oggi, su ${eur(scB.versato)} versati (${aumentoV() ? 'versamento di ' + eur(num(S.profilo.budget)) + ' al mese che cresce del ' + aumentoV().toLocaleString('it-IT') + '% ogni anno, fino a ' + eur(num(S.profilo.budget)*Math.pow(1+aumentoV()/100, Math.max(0,Math.ceil(mesiOriz()/12)-1))) + ' l\'ultimo anno' : 'versamento fisso di ' + eur(num(S.profilo.budget)) + ' al mese'}). Il grafico è in euro di oggi tra ${anniOriz} anni. La linea è lo scenario centrale, la fascia va dal 10% di casi peggiori al 10% migliori. Rendimento atteso del piano ${pct((scB.mu)*100,1)} l'anno con oscillazione tipica del ${pct(scB.s*100)}; continuando così ${pct(scA.mu*100,1)} con oscillazione del ${pct(scA.s*100)}.`;
   drawChart();
   const eta0 = num(S.profilo.eta);
   $('projTable').innerHTML = `<thead><tr><th>Età</th><th class="num">Piano, centrale</th><th class="num">Piano, 10% peggiori</th><th class="num">Così, centrale</th><th class="num">Così, 10% peggiori</th></tr></thead><tbody>` +
@@ -898,7 +901,7 @@ function render(){
 
   $('ipotesi').innerHTML = [
     `Rendimenti annui attesi prima dell'inflazione: ETF azionario globale ${pct(TIPI.az.mu*100,1)} (oscillazione ${pct(TIPI.az.s*100)}), obbligazioni ${pct(TIPI.obb.mu*100,1)} (${pct(TIPI.obb.s*100)}), titolo singolo ${pct(TIPI.tit.mu*100,1)} (${pct(TIPI.tit.s*100)}), liquidità ${pct(TIPI.liq.mu*100,1)}. Stime prudenti di lungo periodo, non previsioni.`,
-    `Costi medi dello 0,2% l'anno più il bollo dello 0,2% sul conto titoli, inflazione media al 3% sugli anni del piano (oggi è più alta: 5,4% a novembre 2026 secondo l'ISTAT, ma la BCE punta al 2% e sta alzando i tassi). Il portafoglio viene ribilanciato verso l'allocazione scelta; "continuando così" mantiene i pesi di oggi.`,
+    `Costi medi dello 0,2% l'anno più il bollo dello 0,2% sul conto titoli, inflazione media al 3% sugli anni del piano; il versamento resta fisso in euro, salvo la scelta di aumentarlo con l'inflazione nel Profilo; le tasse si calcolano sui guadagni in euro di allora, poi tutto viene riportato in euro di oggi (oggi è più alta: 5,4% a novembre 2026 secondo l'ISTAT, ma la BCE punta al 2% e sta alzando i tassi). Il portafoglio viene ribilanciato verso l'allocazione scelta; "continuando così" mantiene i pesi di oggi.`,
     `1.000 scenari simulati mese per mese, con correlazione tra azioni globali e titoli singoli di 0,7.`,
     `Tasse: 26% sui guadagni, 12,5% sulla parte in BTP. In regime amministrato le trattiene il broker alla fonte e le minusvalenze su azioni vengono compensate in automatico con le plusvalenze diverse entro 4 anni.`,
     `Rendita: il capitale netto viene consumato in ${ANNI_RENDITA} anni con un rendimento reale dell'1%. Una rendita a vita da assicurazione darebbe un importo diverso.`,
@@ -1517,9 +1520,11 @@ $('ecOut').addEventListener('click', e => { if(e.target.id !== 'ecOk') return;
   $('ecOut').innerHTML = '<p class="small">Fatto: posizioni aggiornate. Puoi annullare con "Annulla".</p>'; $('ecText').value = ''; });
 
 
+$('aumento').addEventListener('change', e => change(() => S.profilo.aumento = Math.min(15, Math.max(0, num(e.target.value)))));
 /* ---------- rendimento: cosa rende il piano e come migliorarlo ---------- */
 function targetPer(r){ const o = S.profilo.rischio; S.profilo.rischio = r; const t = target(); S.profilo.rischio = o; return t; }
 function renderRend(T){
+  $('aumento').value = aumentoV();
   const bud = num(S.profilo.budget), righe = ['prudente', 'moderato', 'dinamico'].map(r => { const w = targetPer(r), ms = muSig(w), sc = scenario(w, T.tot, bud);
     const c08 = K.reduce((a, k) => a + w[k]/100 * CRISI.c2008.d[k], 0);
     return {r, n: RISCHI[r].n, lordo: ms.mu + COSTI + BOLLO, netto: ms.mu, reale: (1 + ms.mu*(1-.24)) / (1 + INFL) - 1, rend: sc.rMed, bassa: sc.rBassa, prob: sc.prob, c08}; });
