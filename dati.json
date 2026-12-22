@@ -1,34 +1,27 @@
 {
-  "aggiornato": "2026-12-21",
-  "messaggio": "Controllo di lunedì 21 dicembre: nessuna mossa nuova. Da oggi Anthropic è nel Nasdaq-100; con le feste i mercati saranno più tranquilli. Il piano non cambia: appena arriva il bonifico, segui il Prossimo passo.",
+  "aggiornato": "2026-12-22",
+  "messaggio": "Controllo di martedì 22 dicembre: nessuna mossa nuova. I piani di accumulo partono a inizio gennaio: serve avere i soldi sul conto prima. Il 31/12 il broker addebita da solo il bollo dello 0,2% (in proporzione ai giorni): non devi fare nulla.",
   "prezzi": {
-    "IE00BK5BQT80": 166.46
+    "IE00BK5BQT80": 169.56,
+    "IE00BDBRDM35": 4.8963
   },
   "note": {
-    "ant": "Da oggi è nel Nasdaq-100; dal 5 gennaio scade un secondo blocco di vendita (lock-up) per circa 303 milioni di azioni, che può pesare sul prezzo. Nota: Claude è un prodotto di Anthropic, quindi c'è un conflitto di interessi.",
-    "nvda": "Tra i titoli che hanno guidato il rialzo del Nasdaq-100 (+4,4%) del 17 dicembre; si parla di un nuovo modello in cui NVIDIA terrebbe la proprietà dei server dei data center fuori dagli USA. Da tenere d'occhio i risultati di Micron, sotto le attese, come segnale sulla domanda di chip.",
+    "ant": "Venerdì 18/12 ha chiuso al record di 155,07 $ (+12,8% in un giorno, +27,5% nella settimana) prima dell'ingresso nel Nasdaq-100 del 21/12; dal 5 gennaio scade un secondo blocco di vendita (lock-up). Nota: Claude è un prodotto di Anthropic, quindi c'è un conflitto di interessi.",
+    "nvda": "Settimana chiusa a 141,22 $ (+10,7%), ancora circa il 15% sotto i livelli di fine novembre.",
     "msft": "Tra i titoli che hanno guidato il rialzo del 17 dicembre, insieme a NVIDIA e Broadcom."
   },
   "fonti": [
     {
+      "title": "Prezzi VWCE e AGGH letti in Trade Republic il 22/12/2026 (12:07-12:14)",
+      "url": "https://traderepublic.com/it-it"
+    },
+    {
+      "title": "FourWeekMBA: AI Daily 18/12/2026 (Anthropic, NVIDIA)",
+      "url": "https://fourweekmba.com/ai-daily-roundup-18-dec-2026-anthropic-record/"
+    },
+    {
       "title": "Orafinanza: Anthropic nel Nasdaq-100 e scadenza del lock-up",
       "url": "https://www.orafinanza.it/it/anthropic-entra-nel-nasdaq-100-mentre-scade-il-primo-lock-up/"
-    },
-    {
-      "title": "AP via La Nación: indici USA di venerdì 18/12/2026",
-      "url": "https://www.lanacion.com.ar/usa/how-major-us-stock-indexes-fared-friday-12182026-nid18122026/"
-    },
-    {
-      "title": "Bloomberg via swissinfo: Nasdaq 100 +4% (17/12/2026)",
-      "url": "https://www.swissinfo.ch/eng/nasdaq-100-soars-4%25-on-exuberance-around-ai-trade%3a-markets-wrap/92556389"
-    },
-    {
-      "title": "Milano Finanza: la BCE alza i tassi (17/12/2026)",
-      "url": "https://www.milanofinanza.it/news/bce-alza-tassi-come-atteso-202612171625195262"
-    },
-    {
-      "title": "StockAnalysis: VWCE su Xetra",
-      "url": "https://stockanalysis.com/quote/etr/VWCE/"
     }
   ]
 }
