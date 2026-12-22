@@ -231,7 +231,7 @@ main.view{min-height:calc(100dvh - 200px)}
 .gd-title{font-size:clamp(26px,5vw,34px);line-height:1.15;margin:4px 0 12px}
 .gd-prog{height:10px;border-radius:999px;background:var(--panel);overflow:hidden}.gd-prog div{height:100%;background:#f26b1d;border-radius:999px}
 .gd-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin:14px 0 24px}
-.gd-lead{font-size:17px;margin:0 0 12px}
+.gd-lead{font-size:17px;margin:0 0 12px}.hero-card[hidden]{display:none}.gd-big{font-size:34px;font-weight:800;margin:0 0 6px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .gd-card h4{margin:12px 0 8px;font-size:16px}
 .gd-steps{list-style:none;padding:0;margin:0 0 12px;counter-reset:gs}
 .gd-steps li{counter-increment:gs;border-top:1px solid var(--line)}
@@ -678,7 +678,7 @@ const STRUM = [
 ];
 
 const esempio = () => ({
-  profilo:{eta:52,pensione:65,budget:100,iniziale:1000,obiettivo:450,rischio:'moderato',regime:'amministrato',broker:'tr'},
+  profilo:{eta:52,pensione:65,budget:250,aumento:5,iniziale:1000,obiettivo:450,rischio:'moderato',regime:'amministrato',broker:'tr'},
   pos:[],
   auto:{capTitolo:5,banda:10,tranche:4,glide:true,maxPerdita:15},
   percorso:{fatti:{},quiz:{}},
@@ -688,6 +688,7 @@ function migra(x){
   const e = esempio();
   x.auto = {...e.auto, ...(x.auto||{})};
   if(!x.auto.regole21){ if(num(x.auto.banda) === 5) x.auto.banda = 10; x.auto.maxPerdita = x.auto.maxPerdita || 15; x.auto.regole21 = 1; } // regole approvate il 21/12/2026
+  if(!x.auto.b250){ if(num(x.profilo.budget) < 250 && !x.diario.some(d => d.ini)) x.profilo.budget = 250; x.auto.b250 = 1; } // decisione del 21/12/2026: 250 € al mese
   x.profilo.fondo = 0; x.profilo.regime = x.profilo.regime || 'amministrato';
   if(num(x.profilo.iniziale) === 500 && !x.diario.some(d => d.ini)) x.profilo.iniziale = 1000;
   if(!x.profilo.broker){ x.profilo.broker = 'tr'; if(x.profilo.iniziale == null) x.profilo.iniziale = 500;
@@ -1065,6 +1066,8 @@ const BROKER = {
   altro:{n:'il tuo broker', pac:'Cerca l\'ISIN, crea un piano di accumulo mensile e controlla che sia senza commissioni.'}
 };
 const brk = () => BROKER[S.profilo.broker] || BROKER.altro;
+const FEE_ORD = () => ({tr:1, directa:5, fineco:2.95})[S.profilo.broker || 'tr'] ?? 1; // commissione di un ordine singolo (dic 2026)
+const trNome = {az:'Vanguard FTSE All-World (Acc)', obb:'iShares Core Global Aggregate Bond EUR Hedged (Acc)', oro:'Invesco Physical Gold'};
 /* spiegazione passo per passo di ogni mossa, con i pulsanti giusti */
 function guida(m){
   const b = brk(), apri = b.url ? [[`Apri ${b.n}`, b.url]] : [], k = m.key, tr = S.profilo.broker === 'tr' || !S.profilo.broker;
@@ -1075,12 +1078,21 @@ function guida(m){
     passi: tr ? ['Scarica l\'app ufficiale con il pulsante del tuo telefono qui sotto (Play Store per Android, App Store per iPhone), oppure apri il sito ufficiale.', 'Registrati con il numero di cellulare e scegli il codice PIN. Il PIN è solo tuo: non dirlo a nessuno, neanche a chi dice di chiamare da Trade Republic.', 'Inserisci i dati personali e il codice fiscale, poi fotografa la carta d\'identità o il passaporto e fai la verifica con il selfie.', 'Rispondi con sincerità alle domande sulla tua esperienza di investimento.', 'Controlla nel profilo, alla voce sulle tasse, che il regime sia "amministrato".', 'Quando il conto è attivo premi "Fatto".']
       : ['Apri il sito ufficiale del broker digitando tu l\'indirizzo, mai da link ricevuti per messaggio.', 'Richiedi il conto titoli con documento e codice fiscale.', 'Scegli il regime amministrato.', 'Quando il conto è attivo premi "Fatto".'],
     link: (() => { const ua = navigator.userAgent, and = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua); return [!ios && b.play && ['Scarica da Play Store', b.play], !and && b.ios && ['Scarica da App Store', b.ios], b.sito && ['Sito ufficiale', b.sito]].filter(Boolean); })()};
+  if(k === 'ini-arrivo') return {spiega:`Prima di comprare, i soldi devono essere sul tuo conto ${b.n}. Il bonifico lo fai tu, dalla tua banca, verso un IBAN intestato a te: nessun altro può farlo al posto tuo.`,
+    passi: tr ? ['Apri l\'app Trade Republic e tocca il tuo saldo in euro, poi scegli di aggiungere denaro con un bonifico: lì trovi il tuo IBAN personale, che inizia con IT ed è intestato a te.', 'Dall\'app della tua banca fai un bonifico a quell\'IBAN, con te come intestatario. Causale: "Versamento".', 'Aspetta 1-2 giorni lavorativi. Quando vedi la cifra sul saldo di Trade Republic, torna qui e premi il pulsante qui sotto.']
+      : [`Nell'app di ${b.n} cerca il tuo IBAN personale.`, 'Dalla tua banca fai un bonifico a quell\'IBAN, intestato a te.', 'Quando vedi i soldi sul conto, premi il pulsante qui sotto.'], link:apri};
+  if(k === 'ini-az' || k === 'ini-obb'){ const x = k === 'ini-az' ? 'az' : 'obb';
+    return {spiega: x === 'az' ? `Compri la parte che fa crescere i soldi: un solo ETF con circa 3.700 aziende di tutto il mondo. Non devi scegliere il momento: si compra subito e si tiene per anni.` : `Compri la parte che protegge: un ETF con migliaia di obbligazioni di Stati e aziende, che oscilla poco. Con questo acquisto il primo investimento è completo.`,
+      passi: tr ? ['Tocca "Copia ISIN" qui sotto, poi tocca "Apri Trade Republic".', 'In Trade Republic tocca la lente in alto e incolla il codice: deve comparire "' + trNome[x] + '". Aprilo.', 'Tocca "Acquista". Scegli di inserire l\'importo in euro (non il numero di quote) e scrivi la cifra indicata qui sopra. Le quote "a pezzi" (frazioni) vanno benissimo.', 'Controlla il riepilogo: importo giusto e commissione di 1 €. Poi conferma l\'ordine.', 'Fallo tra le 9:30 e le 17:00, nei giorni da lunedì a venerdì: i prezzi sono più precisi.', 'Dopo qualche secondo lo vedi nel tuo Portafoglio di Trade Republic. Torna qui e premi il pulsante qui sotto.']
+        : ['Copia l\'ISIN qui sotto e cercalo nell\'app del broker.', 'Premi Acquista e inserisci l\'importo indicato.', orario, 'Conferma, poi premi il pulsante qui sotto.'], link:apri};
+  }
   if(k === 'iniziale') return {spiega:'Ora porti il capitale sul conto e lo investi subito, diviso tra la parte che cresce (azioni di tutto il mondo) e la parte che protegge (obbligazioni). Investire tutto subito, in media, rende più che aspettare il momento giusto.',
     passi:[`Nell'app di ${b.n} apri la sezione per depositare denaro e copia il tuo IBAN${tr ? ' (è italiano e intestato a te)' : ''}.`, 'Dalla tua banca fai un bonifico a quell\'IBAN, intestato a te. Arriva in 1-2 giorni lavorativi.', `Quando i soldi sono arrivati, cerca l'ISIN di ${STR.az.nome} (pulsante "Copia" qui sotto), premi Acquista e inserisci l'importo indicato. Poi fai lo stesso con ${STR.obb.nome}.`, orario, 'Premi "Fatto": INVEST crea da solo le posizioni nel portafoglio.'], link:apri,
     copia:[['ISIN ' + STR.az.nome, STR.az.isin], ['ISIN ' + STR.obb.nome, STR.obb.isin]]};
   if(k.startsWith('pac-')) return {spiega:'Il PAC, piano di accumulo, è un acquisto automatico ogni mese: il broker compra da solo la stessa cifra. Così compri sia quando costa poco sia quando costa tanto, e non devi mai scegliere il momento.',
-    passi: k.startsWith('pac-liq') ? ['Nella tua banca imposta un bonifico automatico mensile verso l\'IBAN del broker, dell\'importo indicato.', 'Questa liquidità resta sul conto e, quando arriva a 1.000 €, l\'autopilota ti dice di comprare BTP.', 'Premi "Fatto".']
-      : ['Apri l\'app del broker e cerca l\'ISIN (pulsante "Copia" qui sotto).', `Apri lo strumento e scegli "Piano di accumulo"${tr ? ' (a volte chiamato "Piano di risparmio")' : ''}.`, `Imposta l'importo indicato, frequenza mensile e il giorno${tr ? ' (2 o 16 del mese)' : ''}.`, 'Controlla che sia senza commissioni e conferma.', 'Ricorda di avere i soldi sul conto prima del giorno del piano, oppure collega il pagamento automatico.', 'Premi "Fatto".'], link:apri};
+    passi: k.startsWith('pac-liq') ? [`Apri l'app della tua banca e crea un bonifico ricorrente ("bonifico periodico" o "ordine permanente") verso il tuo IBAN di ${b.n}, intestato a te.`, `Importo: ${eur(num(S.profilo.budget))} al mese, tutto il budget. Data: verso il 25 del mese, così i soldi sono sul conto prima del giorno 2 dei piani.`, `Dei ${eur(num(S.profilo.budget))}, i piani automatici ne usano la maggior parte; il resto rimane sul conto come liquidità e, quando arriva a 1.000 €, INVEST ti dice di comprare BTP.`, 'Ogni anno a gennaio aumenta il bonifico del 5%, come hai deciso: INVEST te lo ricorda.', 'Premi il pulsante qui sotto.']
+      : tr ? ['Tocca "Copia ISIN" qui sotto, poi "Apri Trade Republic".', 'Tocca la lente, incolla il codice e apri lo stesso ETF che hai già comprato.', 'Tocca "Piano di risparmio" (è il piano automatico, gratuito).', 'Importo: la cifra indicata qui sopra. Frequenza: mensile. Giorno: il 2 del mese.', 'Per il pagamento scegli il saldo del conto: lo riempie il bonifico automatico del passo successivo.', 'Conferma, poi torna qui e premi il pulsante qui sotto.']
+      : ['Apri l\'app del broker e cerca l\'ISIN (pulsante "Copia" qui sotto).', `Apri lo strumento e scegli "Piano di accumulo".`, `Imposta l'importo indicato, frequenza mensile e il giorno${tr ? ' (2 o 16 del mese)' : ''}.`, 'Controlla che sia senza commissioni e conferma.', 'Ricorda di avere i soldi sul conto prima del giorno del piano, oppure collega il pagamento automatico.', 'Premi "Fatto".'], link:apri};
   if(k.startsWith('stop-')) return {spiega:'Mettere in pausa non vuol dire vendere: smetti solo di comprare ancora quel titolo, perché pesa già più del limite. I nuovi soldi vanno negli ETF.',
     passi:['Apri l\'app del broker e vai ai tuoi piani di accumulo.', 'Apri il piano su quel titolo e scegli "Metti in pausa" o "Elimina piano". I titoli che hai già restano tuoi.', 'Premi "Fatto".'], link:apri};
   if(k.startsWith('vendi-')) return {spiega:'Vendere una parte alla volta, una tranche al mese, riduce il rischio di vendere nel giorno sbagliato. Il ricavato va subito negli ETF, così il portafoglio torna in equilibrio.',
@@ -1097,21 +1109,29 @@ function guida(m){
 }
 function mosse(T){
   const M = [], tg = target(), mk = meseKey(), fatti = S.percorso.fatti, a = S.auto;
-  if(!fatti.emergenza) M.push({key:'emergenza', pre:true, t:'Completa il fondo di emergenza', d:'Tre mesi di spese su un conto separato, prima di aumentare gli investimenti.', perche:'passo 1 del percorso', fatto:() => { S.percorso.fatti.emergenza = oggi(); log('Fondo di emergenza completato', null); }});
-  if(!fatti.regime) M.push({key:'regime', pre:true, t:`Apri il conto su ${brk().n}`, d:`Dallo store ufficiale o dal sito, con documento e codice fiscale. Controlla che sia in regime amministrato (tasse trattenute alla fonte). Mai tramite link o contatti ricevuti su WhatsApp o social.`, perche:'passo 2 del percorso: prima la sicurezza del conto', fatto:() => { S.percorso.fatti.regime = oggi(); log(`Conto aperto su ${brk().n}, regime amministrato`, null); }});
+  if(!fatti.emergenza) M.push({key:'emergenza', pre:true, bottone:'Li ho già da parte: avanti', t:'Completa il fondo di emergenza', d:'Tre mesi di spese su un conto separato, prima di aumentare gli investimenti.', perche:'passo 1 del percorso', fatto:() => { S.percorso.fatti.emergenza = oggi(); log('Fondo di emergenza completato', null); }});
+  if(!fatti.regime) M.push({key:'regime', pre:true, bottone:'Il conto è attivo: avanti', t:`Apri il conto su ${brk().n}`, d:`Dallo store ufficiale o dal sito, con documento e codice fiscale. Controlla che sia in regime amministrato (tasse trattenute alla fonte). Mai tramite link o contatti ricevuti su WhatsApp o social.`, perche:'passo 2 del percorso: prima la sicurezza del conto', fatto:() => { S.percorso.fatti.regime = oggi(); log(`Conto aperto su ${brk().n}, regime amministrato`, null); }});
   const ini = num(S.profilo.iniziale);
-  if(fatti.regime && ini > 0 && !S.diario.some(x => x.ini)){ const sp = splitCore(ini, true);
-    M.push({key:'iniziale', t:`Versa ${eur(ini)} e investili subito`, d:`Bonifico dal tuo conto a tuo nome. Poi compra ${['az','obb','liq'].filter(x=>sp[x]>0).map(x=>`${eur(sp[x])} di ${STR[x].nome}${STR[x].isin?' (ISIN '+STR[x].isin+')':''}`).join(', ')}, con ordine a prezzo limite vicino all'ultimo prezzo.`, perche:'investire subito il capitale iniziale batte, in media, aspettare il momento giusto', importo:ini, copia: ['az','obb'].filter(x=>sp[x]>0).flatMap(x => [['ISIN '+STR[x].nome, STR[x].isin], ['Importo '+STR[x].nome, String(sp[x])]]),
-      fatto:() => { ['az','obb','liq'].forEach(x => { if(sp[x] > 0){ const t = ensurePos(x); t.valore = +(num(t.valore) + sp[x]).toFixed(2); } }); S.diario.unshift({d:oggi(), t:`Versati e investiti ${eur(ini)}`, e:ini, ini:true}); }}); }
+  if(fatti.regime && ini > 0 && !S.diario.some(x => x.ini)){ const P = S.percorso, fee = FEE_ORD();
+    if(!P.arrivati) M.push({key:'ini-arrivo', t:`Porta ${eur(ini)} sul conto ${brk().n}`, d:`Bonifico dalla tua banca al tuo IBAN personale di ${brk().n}, intestato a te. Arriva in 1-2 giorni lavorativi.`, perche:'prima i soldi devono arrivare sul conto, poi si compra', importo:ini, bottone:'I soldi sono arrivati sul conto',
+      fatto:() => { S.percorso.arrivati = oggi(); log(`Arrivati ${eur(ini)} sul conto ${brk().n}`, null); }});
+    else if(P.iniAz == null){ const sp = splitCore(ini, true), imp = sp.az;
+      M.push({key:'ini-az', t:`Compra ${eur(imp)} di ${STR.az.nome}`, d:`ETF delle azioni di tutto il mondo, ISIN ${STR.az.isin}. Acquisto singolo con importo in euro.`, perche:'passo 3: è il motore del piano, il 55% del totale', importo:imp, bottone:`Ho comprato ${STR.az.nome}`, copia:[['ISIN', STR.az.isin], ['Importo', String(imp)]],
+        fatto:() => { S.percorso.iniAz = imp; const t = ensurePos('az'); t.valore = +(num(t.valore) + imp).toFixed(2); log(`Comprati ${eur(imp)} di ${STR.az.nome}`, null); }}); }
+    else { const imp = Math.max(0, Math.round((ini - num(P.iniAz) - 2*fee)*100)/100);
+      M.push({key:'ini-obb', t:`Compra ${eur(imp, imp % 1 ? 2 : 0)} di ${STR.obb.nome}`, d:`ETF delle obbligazioni di tutto il mondo, ISIN ${STR.obb.isin}. Sono i ${eur(ini)} meno quello che hai speso per ${STR.az.nome} e meno le due commissioni da ${eur(fee, fee % 1 ? 2 : 0)}: così l'ordine non viene rifiutato.`, perche:'passo 3: è la parte che protegge quando la borsa scende', importo:imp, bottone:`Ho comprato ${STR.obb.nome}`, copia:[['ISIN', STR.obb.isin], ['Importo', String(imp).replace('.', ',')]],
+        fatto:() => { const t = ensurePos('obb'); t.valore = +(num(t.valore) + imp).toFixed(2); S.diario.unshift({d:oggi(), t:`Investiti ${eur(ini)}: ${eur(num(S.percorso.iniAz))} in ${STR.az.nome} e ${eur(imp)} in ${STR.obb.nome}`, e:ini, ini:true}); }}); }
+  }
   // PAC
   const rp = ripartizione(T), titPac = T.pac.tit, satPieno = T.w.tit > tg.tit;
   posPer('tit').filter(p => num(p.pac) > 0 && satPieno).forEach(p => M.push({key:'stop-'+p.id, t:`Metti in pausa il PAC su ${p.nome}`, d:`Da ${eur(num(p.pac))} a 0 € al mese, prima del prossimo addebito del piano. Non vendere ancora. La quota dei titoli singoli è al ${pct(T.w.tit)}, il limite è ${tg.tit}%.`, perche:'passo 6: i nuovi soldi vanno dove manca', importo:-num(p.pac),
     fatto:() => { const q = S.pos.find(x=>x.id===p.id); if(q){ q.pac = 0; } log(`PAC ${p.nome} in pausa`, 0); }}));
   ['az','obb','oro','liq'].forEach(k => { const att = T.pac[k], vuoi = rp[k]; if(Math.abs(att - vuoi) < 5 || (k==='liq' && vuoi < 10 && att === 0)) return;
     const nuovo = !posPer(k).some(p=>num(p.pac)>0);
-    M.push({key:'pac-'+k+'-'+vuoi, t: vuoi===0 ? `Sospendi il PAC su ${STR[k].lungo}` : nuovo ? `Crea il PAC su ${STR[k].lungo}: ${eur(vuoi)} al mese` : `Porta il PAC su ${STR[k].lungo} a ${eur(vuoi)} al mese`,
-      d: k==='liq' ? `Bonifico automatico mensile sul conto del broker, resta liquido per comprare BTP (oggi ${eur(att)}).` : `ISIN ${STR[k].isin}. Oggi ${eur(att)} al mese. ${brk().pac}`,
-      perche: k==='az'?'passo 4 del percorso':k==='oro'?'satellite: l\'oro spesso sale quando la borsa scende e diversifica il portafoglio':'passo 5 del percorso', importo:vuoi, copia: STR[k].isin ? [['ISIN '+STR[k].nome, STR[k].isin], ['Importo', String(vuoi)]] : [['Importo', String(vuoi)]],
+    const liqT = k==='liq' && nuovo && vuoi > 0;
+    M.push({key:'pac-'+k+'-'+vuoi, bottone: liqT ? 'Ho impostato il bonifico automatico' : vuoi && nuovo ? 'Ho attivato il piano' : undefined, t: liqT ? `Imposta il bonifico automatico di ${eur(num(S.profilo.budget))} al mese` : vuoi===0 ? `Sospendi il PAC su ${STR[k].lungo}` : nuovo ? `Attiva il piano automatico su ${STR[k].nome}: ${eur(vuoi)} al mese` : `Porta il PAC su ${STR[k].lungo} a ${eur(vuoi)} al mese`,
+      d: k==='liq' ? `Dalla tua banca al tuo conto ${brk().n}, ogni mese. ${eur(num(S.profilo.budget) - vuoi)} vanno nei piani automatici, ${eur(vuoi)} restano come liquidità per i BTP.` : `ISIN ${STR[k].isin}. Oggi ${eur(att)} al mese. ${brk().pac}`,
+      perche: k==='az'?'passo 4 del percorso':k==='oro'?'satellite: l\'oro spesso sale quando la borsa scende e diversifica il portafoglio':'passo 5 del percorso', importo: liqT ? num(S.profilo.budget) : vuoi, copia: STR[k].isin ? [['ISIN '+STR[k].nome, STR[k].isin], ['Importo', String(vuoi)]] : [['Importo', String(liqT ? num(S.profilo.budget) : vuoi)]],
       fatto:() => { const ps = posPer(k); ps.forEach(p => p.pac = 0); (ps[0] || ensurePos(k)).pac = vuoi; log(`PAC ${STR[k].nome} a ${eur(vuoi)} al mese`, vuoi); }}); });
   // vendite a tranche
   const giaVenduto = id => S.diario.some(x => x.d.startsWith(mk) && x.v === id);
@@ -1645,6 +1665,7 @@ function renderGuida(T){
   const F = fasi(T), fatte = F.filter(x => x.ok).length, base = 4, M = ultimeMosse.filter(m => m.fatto), m = M[0];
   const att = F.findIndex(x => !x.ok && !x.lock);
   $('gdBar').style.width = Math.min(100, fatte / base * 100) + '%';
+  $('heroCard').hidden = fatte < base; // all'inizio conta solo il prossimo passo: il patrimonio è nel Riepilogo
   $('gdProgTxt').textContent = fatte >= base ? 'La partenza è completata: ora il piano lavora da solo, tu controlli una volta al mese.' : `Partenza: ${fatte} ${fatte === 1 ? 'passo fatto' : 'passi fatti'} su ${base}.`;
   $('gdMap').innerHTML = F.map((x, i) => `<li class="${x.ok ? 'ok' : i === att ? 'now' : x.lock ? 'lock' : ''}"><span class="dot" aria-hidden="true">${x.ok ? '✓' : i+1}</span><div><b>${esc(x.t)}</b> <span class="small mute">· ${esc(x.ok ? 'Fatto' : i === att ? 'Adesso' : x.quando)}</span><br><span class="small">${esc(x.d)}</span></div></li>`).join('');
   const card = $('gdCard');
@@ -1658,13 +1679,13 @@ function renderGuida(T){
   $('gdKicker').textContent = `Passo ${Math.min(fatte + 1, base)} · ${MESI[new Date().getMonth()]}`;
   $('gdTitle').textContent = m.t;
   const copia = m.copia || g.copia || [], link = g.link || [];
-  card.innerHTML = `<p class="gd-lead">${esc(g.spiega || m.d)}</p>
+  card.innerHTML = `${m.importo ? `<p class="gd-big">${esc(eur(m.importo, m.importo % 1 ? 2 : 0))}</p>` : ''}<p class="small mute" style="margin:-6px 0 12px">${esc(m.d)}</p><p class="gd-lead">${esc(g.spiega || m.d)}</p>
     <h4>Cosa fare, un punto alla volta</h4>
-    <ol class="gd-steps">${(g.passi.length ? g.passi : [m.d]).map((x, j) => `<li><label><input type="checkbox" data-gs="${j}" ${sp.includes(j) ? 'checked' : ''}><span>${esc(x.replace(/premi "Fatto"/g, 'premi "Ho finito questo passo"'))}</span></label></li>`).join('')}</ol>
+    <ol class="gd-steps">${(g.passi.length ? g.passi : [m.d]).map((x, j) => `<li><label><input type="checkbox" data-gs="${j}" ${sp.includes(j) ? 'checked' : ''}><span>${esc(x.replace(/premi "Fatto"/g, `premi "${m.bottone || 'Ho finito questo passo'}"`))}</span></label></li>`).join('')}</ol>
     ${g.calc ? `<div class="emcalc"><label for="gdSpese">Le tue spese di un mese, in euro</label><input id="gdSpese" inputmode="decimal" placeholder="Per esempio 1500" value="${num(S.profilo.spese) || ''}"><p class="small" id="gdEmOut">${num(S.profilo.spese) ? `Il tuo fondo di emergenza: ${esc(eur(3*num(S.profilo.spese)))}.` : 'Scrivi le spese e ti dico quanto mettere da parte.'}</p></div>` : ''}
     <p class="small mute">Perché lo facciamo: ${esc(m.perche)}.</p>
     <div class="gd-acts">${copia.map((c, j) => `<button type="button" class="ghost" data-gcopy="${j}">Copia ${esc(c[0])}</button>`).join('')}${link.map(l => /^https:\/\//.test(l[1]) ? `<a class="btn ghostlink" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>` : '').join('')}</div>
-    <button type="button" class="gd-done" data-gdone="${idx}">Ho finito questo passo</button>
+    <button type="button" class="gd-done" data-gdone="${idx}">${esc(m.bottone || 'Ho finito questo passo')}</button>
     <p class="small mute" style="margin-top:8px">${M.length > 1 ? `Dopo questo ti aspettano altre ${M.length - 1} mosse di questo mese.` : 'È l\'ultima mossa di questo mese.'} Hai dubbi? <a href="#tutor">Chiedi al tutor</a>.</p>`;
   card.dataset.key = m.key;
 }
