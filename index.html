@@ -231,7 +231,7 @@ main.view{min-height:calc(100dvh - 200px)}
 .gd-title{font-size:clamp(26px,5vw,34px);line-height:1.15;margin:4px 0 12px}
 .gd-prog{height:10px;border-radius:999px;background:var(--panel);overflow:hidden}.gd-prog div{height:100%;background:#f26b1d;border-radius:999px}
 .gd-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin:14px 0 24px}
-.gd-lead{font-size:17px;margin:0 0 12px}.hero-card[hidden]{display:none}.gd-big{font-size:34px;font-weight:800;margin:0 0 6px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.gd-lead{font-size:17px;margin:0 0 12px}.pv-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.pv-box label{display:block;font-weight:600;margin-bottom:6px}.pv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pv-row input{max-width:160px}.pv-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.pv-res div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.pv-box[hidden]{display:none}.pv-res b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.hero-card[hidden]{display:none}.gd-big{font-size:34px;font-weight:800;margin:0 0 6px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .gd-card h4{margin:12px 0 8px;font-size:16px}
 .gd-steps{list-style:none;padding:0;margin:0 0 12px;counter-reset:gs}
 .gd-steps li{counter-increment:gs;border-top:1px solid var(--line)}
@@ -509,6 +509,16 @@ main.view{min-height:calc(100dvh - 200px)}
   </div>
 </section>
 
+<section class="band panel" id="prova">
+  <div class="wrap">
+    <h2>Prova con soldi finti: compra la mattina, vendi la sera</h2>
+    <p class="mute">Per 30 giorni di borsa fai finta di comprare VWCE la mattina e di venderlo la sera, con i prezzi veri che leggi su Trade Republic. Sono soldi finti: non entrano nel tuo patrimonio, nelle mosse né nelle proiezioni. Alla fine vedi se ti conviene più di tenerlo fermo.</p>
+    <div class="pv-box" id="pvAi"><b>Analista IA del mattino</b><p class="small mute">Come l'assistente IA di eToro: legge le notizie del giorno e la tua prova, poi dice se oggi un giro mattina-sera avrebbe senso (ENTRA) oppure no (FUORI). INVEST registra il verdetto e alla fine confronta tre strategie: tutti i giorni, solo quando l'analista dice ENTRA, tenere fermo.</p><button type="button" class="ghost" id="pvAsk">Chiedi all'analista di oggi</button><div id="pvAiOut" class="small" style="white-space:pre-wrap;margin-top:10px"></div><div class="pv-row" id="pvV" style="margin-top:8px"></div></div><div class="pv-box" id="pvBox"></div>
+    <div class="pv-res" id="pvRes"></div>
+    <div class="scroll"><table class="stack" id="pvTab"></table></div>
+    <p class="small mute" id="pvNote">Come conta INVEST: ogni giorno 1 € di commissione per comprare e 1 € per vendere, come su Trade Republic. Sui giorni in guadagno paghi il 26% di tasse subito. Le perdite di un ETF non si possono usare per pagare meno tasse sui guadagni di un altro ETF (sono "redditi diversi" contro "redditi di capitale"): restano nel cassetto fiscale per 4 anni e servono solo con azioni singole, ETC o certificati. Il confronto "tenendolo fermo" compra il primo giorno e vende l'ultimo, con le stesse commissioni e tasse. "Seguendo l'analista" fa il giro solo nei giorni in cui l'analista ha detto ENTRA. Da eToro abbiamo preso l'idea dell'assistente che spiega il mercato e del portafoglio di prova affidato a un agente IA; non abbiamo preso la copia dei trader e il sentiment dei social, vietati dalle regole del piano. Esercizio educativo, non un consiglio.</p>
+  </div>
+</section>
 <section class="band panel" id="glossario">
   <div class="wrap">
     <h2>Parole facili</h2>
@@ -664,14 +674,14 @@ const TIPI = {
 const K = Object.keys(TIPI);
 const RISCHI = {
   prudente:{n:'Prudente', t:{az:35,obb:55,oro:0,tit:5,liq:5}, d:'Oggi 35% azioni globali, 55% obbligazioni e BTP, 5% titoli singoli, 5% liquidità per comprare BTP. Oscillazioni contenute, crescita più lenta.'},
-  moderato:{n:'Moderato', t:{az:55,obb:35,oro:0,tit:5,liq:5}, d:'Oggi 55% azioni globali, 35% obbligazioni e BTP (metà in BTP€i 2039 contro l\'inflazione), 5% satellite (oro fino a 5.000 €, poi 5% oro e 5% titoli singoli), 5% liquidità. Il "core e satellite": un po\' di rischio, ma mai su una sola azienda. Le azioni scendono verso il 35% a 65 anni.'},
+  moderato:{n:'Moderato', t:{az:55,obb:35,oro:0,tit:5,liq:5}, d:'Oggi 55% azioni globali, 35% obbligazioni (metà nell\'ETF inflazione IBCI dal 2027, se c\'è sul tuo broker), 5% satellite (oro fino a 5.000 €, poi 5% oro e 5% titoli singoli), 5% liquidità. Il "core e satellite": un po\' di rischio, ma mai su una sola azienda. Le azioni scendono verso il 35% a 65 anni.'},
   dinamico:{n:'Dinamico', t:{az:70,obb:20,oro:0,tit:10,liq:0}, d:'Oggi 70% azioni globali, 20% obbligazioni, 10% titoli singoli. Più crescita attesa, ma cali del 30% possibili negli anni vicini alla pensione.'}
 };
 const CORR = {az:{az:1,obb:.2,oro:.05,tit:.7,liq:0},obb:{az:.2,obb:1,oro:.15,tit:.1,liq:0},oro:{az:.05,obb:.15,oro:1,tit:.05,liq:0},tit:{az:.7,obb:.1,oro:.05,tit:1,liq:0},liq:{az:0,obb:0,oro:0,tit:0,liq:1}};
 const INFL = .03, COSTI = .002, BOLLO = .002, TASSA = .26, ANNI_RENDITA = 25, R_RENDITA = .01;
 const STRUM = [
   ['az','Vanguard FTSE All-World (VWCE), ad accumulazione, circa 3.700 aziende di tutto il mondo','circa 0,14%'],
-  ['obb','Metà in BTP€i maggio 2039 (ISIN IT0005547812, protetto dall\'inflazione, scade ai tuoi 65 anni) a tagli da 1.000 €; l\'altra metà AGGH (ISIN IE00BDBRDM35) col PAC e BTP fissi 2033-2039','0,10% (BTP: nessuno)'],
+  ['obb','Metà AGGH (ISIN IE00BDBRDM35) e metà, dalla rata di febbraio 2027, ETF inflazione iShares IBCI (ISIN IE00B0M62X26), entrambi con piano mensile; BTP fissi 2033-2039 con la liquidità oltre 1.000 €','0,09-0,10% (BTP: nessuno)'],
   ['oro','Invesco Physical Gold (SGLD, ISIN IE00B579F325): oro fisico in caveau, massimo 5%, dopo i primi 2.000 €','0,12%'],
   ['tit','Solo dopo i primi 5.000 € (profilo moderato; 2.000 € negli altri): 1 o 2 aziende in cui credi, ciascuna sotto il 5% del totale; sopra il 10% si vende la differenza','nessuno; commissioni del broker'],
   ['liq','Liquidità nel broker che si accumula per comprare BTP; il fondo di emergenza (3 mesi di spese) sta su un conto deposito a parte','0 – 0,10%']
@@ -716,6 +726,9 @@ function totali(){
 }
 const CAP = () => Math.max(1, num(S.auto.capTitolo));
 const oroOn = () => S.profilo.rischio === 'moderato' && S.auto.oro !== false;
+const INF = {isin:'IE00B0M62X26', nome:'IBCI', lungo:'ETF iShares Euro Inflation Linked Govt Bond (IBCI)'}; // scelta del 22/12/2026, se c'è su Trade Republic
+const infOn = () => oroOn() && S.auto.inf !== false;
+const infAttivo = () => infOn() && oggi() >= '2027-01-05'; // dopo la rata del 4 gennaio: dalla rata di febbraio
 const sogliaTit = () => oroOn() ? 5000 : 2000;
 const BTPEI = {isin:'IT0005547812', nome:'BTP€i maggio 2039', taglio:1075}; // 1.000 € nominali, circa 1.075 € con la rivalutazione per l'inflazione (dic 2026)
 const anniMancanti = () => Math.max(0, num(S.profilo.pensione) - num(S.profilo.eta));
@@ -899,7 +912,7 @@ function render(){
   const A = avvisi(T), ICON = {alta:'!',media:'!',info:'i'};
   $('alerts').innerHTML = A.map(a => `<li class="lv-${a[0]}"><span class="ic" aria-label="${a[0]==='alta'?'Importante':a[0]==='media'?'Attenzione':'Informazione'}">${ICON[a[0]]}</span><div><strong>${esc(a[1])}</strong><span class="small">${esc(a[2])}</span></div></li>`).join('') || '<li class="lv-info"><span class="ic">i</span><div><strong>Tutto in ordine</strong><span class="small">Nessun avviso.</span></div></li>';
   renderRibil(T);
-  renderMosse(T); renderGuida(T); renderHero(T); renderRend(T); renderScala(); renderCalendario(); renderPanico(); renderSicurezza(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest();
+  renderMosse(T); renderGuida(T); renderHero(T); renderRend(T); renderScala(); renderCalendario(); renderPanico(); renderSicurezza(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest(); renderProva();
 
   const anniOriz = Math.round(mesiOriz()/12);
   $('projTitle').textContent = `A ${S.profilo.pensione} anni: ${eur(scB.anni.at(-1).p50)} con il piano, ${eur(scA.anni.at(-1).p50)} continuando così`;
@@ -1014,7 +1027,7 @@ const PASSI = [
   come:['Nel broker cerca l\'ISIN IE00BK5BQT80 (Vanguard FTSE All-World, ad accumulazione, ticker VWCE).','Apri il piano di accumulo, frequenza mensile, importo come nelle mosse del mese.','Scegli un giorno vicino allo stipendio. Controlla che il piano sia senza commissioni.'],
   q:'In fase di accumulo, conviene un ETF ad accumulazione o a distribuzione?', o:['Accumulazione','Distribuzione','È uguale'], ok:0, sp:'Ad accumulazione i dividendi vengono reinvestiti senza pagare il 26% ogni anno: le tasse si pagano solo quando vendi.'},
  {id:'pacObb', t:'Aggiungi la parte obbligazionaria', perche:'Le obbligazioni oscillano poco: quando la borsa crolla attutiscono il colpo. Avvicinandoti alla pensione la loro quota cresce, così la rendita non dipende da un anno sfortunato.',
-  come:['Nel broker cerca l\'ISIN IE00BDBRDM35 (iShares Core Global Aggregate Bond EUR Hedged, ticker AGGH, costo 0,10%).','Metà della parte obbligazionaria va in BTP€i maggio 2039 (ISIN IT0005547812), protetto dall\'inflazione: il primo taglio da 1.000 € arriva quando il portafoglio supera circa 6.000 €, prima si usa solo AGGH. Con la liquidità oltre 1.000 € si comprano BTP a tasso fisso 2033-2039. Tassati al 12,5%.','Apri il PAC mensile con l\'importo delle mosse del mese.'],
+  come:['Nel broker cerca l\'ISIN IE00BDBRDM35 (iShares Core Global Aggregate Bond EUR Hedged, ticker AGGH, costo 0,10%).','Dalla rata di febbraio 2027 metà della parte obbligazionaria va nell\'ETF inflazione iShares IBCI (ISIN IE00B0M62X26, costo 0,09%) con un piano automatico, al posto del BTP€i 2039. Se il broker non lo tratta, resta tutto in AGGH. Con la liquidità oltre 1.000 € si comprano BTP a tasso fisso 2033-2039. Tassati al 12,5%.','Apri il PAC mensile con l\'importo delle mosse del mese.'],
   q:'Le obbligazioni nel portafoglio servono soprattutto a…', o:['Ridurre i crolli','Guadagnare di più','Pagare meno tasse'], ok:0, sp:'Rendono meno delle azioni, ma rendono il percorso più stabile: è questo che protegge la rendita.'},
  {id:'stopTit', t:'Titoli singoli: solo dopo il core, e mai oltre il 5%', perche:'Le singole aziende sono la parte di rischio che rende l\'investimento più interessante, ma prima serve una base solida. Con meno di 2.000 € investiti, il 5% sarebbe meno di 100 €: troppo poco per avere senso.',
   come:['Finché il portafoglio è sotto i 2.000 €, l\'autopilota mette tutto il budget sugli ETF.','Poi puoi scegliere 1 o 2 aziende in cui credi davvero, ciascuna entro il 5% del totale.','Se un titolo cala, comprarne ancora ha senso solo se credi ancora nell\'azienda e resti dentro il limite.'],
@@ -1089,6 +1102,9 @@ function guida(m){
   if(k === 'iniziale') return {spiega:'Ora porti il capitale sul conto e lo investi subito, diviso tra la parte che cresce (azioni di tutto il mondo) e la parte che protegge (obbligazioni). Investire tutto subito, in media, rende più che aspettare il momento giusto.',
     passi:[`Nell'app di ${b.n} apri la sezione per depositare denaro e copia il tuo IBAN${tr ? ' (è italiano e intestato a te)' : ''}.`, 'Dalla tua banca fai un bonifico a quell\'IBAN, intestato a te. Arriva in 1-2 giorni lavorativi.', `Quando i soldi sono arrivati, cerca l'ISIN di ${STR.az.nome} (pulsante "Copia" qui sotto), premi Acquista e inserisci l'importo indicato. Poi fai lo stesso con ${STR.obb.nome}.`, orario, 'Premi "Fatto": INVEST crea da solo le posizioni nel portafoglio.'], link:apri,
     copia:[['ISIN ' + STR.az.nome, STR.az.isin], ['ISIN ' + STR.obb.nome, STR.obb.isin]]};
+  if(k.startsWith('pac-inf')) return {spiega:'Questo ETF contiene obbligazioni di Stati dell\'area euro che si rivalutano con l\'inflazione: se i prezzi salgono, sale anche il loro valore. Non serve a guadagnare di più, serve a proteggere i tuoi risparmi dal carovita. Rispetto al BTP€i ha un vantaggio: si compra con un piano automatico, anche pochi euro al mese.',
+    passi: tr ? ['Tocca "Copia ISIN" qui sotto, poi "Apri Trade Republic".', 'Tocca la lente e incolla il codice IE00B0M62X26. Se non compare nessun risultato, torna qui e tocca "Non c\'è su Trade Republic": INVEST lascia tutte le obbligazioni in AGGH.', 'Compare come "Euro Inflation Linked Gov Bond EUR (Acc)" di iShares, costo annuo 0,09%: aprilo e tocca il pulsante nero "Accumula". Se "Accumula" non c\'è, scrivimelo.', 'Importo: la cifra indicata qui sopra. Frequenza: mensile. Quando: "inizio mese".', 'Se compare la levetta "Accordo con il cliente", attivala. Poi tocca "Crea".', 'Torna qui e premi il pulsante qui sotto. Poi fai il passo per abbassare il piano su AGGH.']
+      : ['Cerca l\'ISIN nell\'app del broker. Se non c\'è, tocca il pulsante "Non c\'è" qui sotto.', 'Crea un piano di accumulo mensile con l\'importo indicato.', 'Premi il pulsante qui sotto.'], link:apri};
   if(k.startsWith('pac-')) return {spiega:'Il PAC, piano di accumulo, è un acquisto automatico ogni mese: il broker compra da solo la stessa cifra. Così compri sia quando costa poco sia quando costa tanto, e non devi mai scegliere il momento.',
     passi: k.startsWith('pac-liq') ? [`Apri l'app della tua banca e crea un bonifico ricorrente ("bonifico periodico" o "ordine permanente") verso il tuo IBAN di ${b.n}, intestato a te.`, `Importo: ${eur(num(S.profilo.budget))} al mese, tutto il budget. Data: verso il 25 del mese, così i soldi sono sul conto prima che a inizio mese partano i piani.`, `Dei ${eur(num(S.profilo.budget))}, i piani automatici ne usano la maggior parte; il resto rimane sul conto come liquidità e, quando arriva a 1.000 €, INVEST ti dice di comprare BTP.`, 'Ogni anno a gennaio aumenta il bonifico del 5%, come hai deciso: INVEST te lo ricorda.', 'Premi il pulsante qui sotto.']
       : tr ? ['Tocca "Copia ISIN" qui sotto, poi "Apri Trade Republic".', 'Tocca la lente, incolla il codice e apri lo stesso ETF che hai già comprato.', 'In basso tocca il pulsante nero "Accumula": è il piano automatico, gratuito. Non toccare "Ordina" o "Compra", che sono l\'acquisto singolo.', 'Importo: la cifra indicata qui sopra. Frequenza: mensile. Quando: scegli "inizio mese" (la prima rata parte il primo giorno di borsa del mese).', 'Per il pagamento scegli il saldo del conto: lo riempie il bonifico automatico del passo successivo.', 'Se compare la levetta "Accordo con il cliente", attivala. Poi tocca "Crea". Il piano compare sotto "Piani di accumulo" nella pagina dell\'ETF. Torna qui e premi il pulsante qui sotto.']
@@ -1126,7 +1142,18 @@ function mosse(T){
   const rp = ripartizione(T), titPac = T.pac.tit, satPieno = T.w.tit > tg.tit;
   posPer('tit').filter(p => num(p.pac) > 0 && satPieno).forEach(p => M.push({key:'stop-'+p.id, t:`Metti in pausa il PAC su ${p.nome}`, d:`Da ${eur(num(p.pac))} a 0 € al mese, prima del prossimo addebito del piano. Non vendere ancora. La quota dei titoli singoli è al ${pct(T.w.tit)}, il limite è ${tg.tit}%.`, perche:'passo 6: i nuovi soldi vanno dove manca', importo:-num(p.pac),
     fatto:() => { const q = S.pos.find(x=>x.id===p.id); if(q){ q.pac = 0; } log(`PAC ${p.nome} in pausa`, 0); }}));
-  ['az','obb','oro','liq'].forEach(k => { const att = T.pac[k], vuoi = rp[k]; if(Math.abs(att - vuoi) < 5 || (k==='liq' && vuoi < 10 && att === 0)) return;
+  const infA = infAttivo();
+  if(infA){ const vuoi = rp.obb, aggh = Math.ceil(vuoi/2/5)*5, inf = Math.max(0, vuoi - aggh);
+    const pa = S.pos.filter(p => p.tipo === 'obb' && p.isin === STR.obb.isin).reduce((a,p)=>a+num(p.pac),0), pi = S.pos.filter(p => p.isin === INF.isin).reduce((a,p)=>a+num(p.pac),0);
+    if(Math.abs(pi - inf) >= 5) M.push({key:'pac-inf-'+inf, bottone: pi ? undefined : 'Ho attivato il piano', t: pi ? `Porta il piano su ${INF.nome} a ${eur(inf)} al mese` : `Attiva il piano automatico su ${INF.nome}: ${eur(inf)} al mese`,
+      d:`ETF delle obbligazioni di Stati dell'area euro legate all'inflazione, ISIN ${INF.isin}, costo 0,09%, ad accumulazione. Prende il posto del BTP€i 2039 per metà della parte obbligazionaria. Da fare entro il 20 gennaio, così vale dalla rata di febbraio.`,
+      perche:'passo 5: metà delle obbligazioni protette dall\'inflazione, con un piano automatico invece di un taglio da 1.000 €', importo:inf, copia:[['ISIN '+INF.nome, INF.isin], ['Importo', String(inf)]],
+      alt:['Non c\'è su ' + brk().n, () => { S.auto.inf = false; log(`ETF inflazione ${INF.nome} non disponibile su ${brk().n}: le obbligazioni restano in AGGH`, null); }],
+      fatto:() => { let p = S.pos.find(q => q.isin === INF.isin); if(!p){ p = {id:'p'+Date.now().toString(36)+'inf', nome:INF.nome, isin:INF.isin, tipo:'obb', valore:0, rend:0, pac:0}; S.pos.push(p); } p.pac = inf; log(`PAC ${INF.nome} a ${eur(inf)} al mese`, inf); }});
+    if(Math.abs(pa - aggh) >= 5) M.push({key:'pac-agg-'+aggh, t:`Porta il piano su AGGH a ${eur(aggh)} al mese`, d:`ISIN ${STR.obb.isin}. Oggi ${eur(pa)} al mese: l'altra metà delle obbligazioni va nell'ETF inflazione ${INF.nome}. Entro il 20 gennaio.`, perche:'passo 5 del percorso', importo:aggh, copia:[['ISIN '+STR.obb.nome, STR.obb.isin], ['Importo', String(aggh)]],
+      fatto:() => { const p = ensurePos('obb'); p.pac = aggh; log(`PAC ${STR.obb.nome} a ${eur(aggh)} al mese`, aggh); }});
+  }
+  ['az','obb','oro','liq'].forEach(k => { if(k === 'obb' && infA) return; const att = T.pac[k], vuoi = rp[k]; if(Math.abs(att - vuoi) < 5 || (k==='liq' && vuoi < 10 && att === 0)) return;
     const nuovo = !posPer(k).some(p=>num(p.pac)>0);
     const liqT = k==='liq' && nuovo && vuoi > 0;
     M.push({key:'pac-'+k+'-'+vuoi, bottone: liqT ? 'Ho impostato il bonifico automatico' : vuoi && nuovo ? 'Ho attivato il piano' : undefined, t: liqT ? `Imposta il bonifico automatico di ${eur(num(S.profilo.budget))} al mese` : vuoi===0 ? `Sospendi il PAC su ${STR[k].lungo}` : nuovo ? `Attiva il piano automatico su ${STR[k].nome}: ${eur(vuoi)} al mese` : `Porta il PAC su ${STR[k].lungo} a ${eur(vuoi)} al mese`,
@@ -1152,7 +1179,7 @@ function mosse(T){
       fatto:() => { const l = posPer('liq')[0]; if(l) l.valore = +(num(l.valore) - imp).toFixed(2); const b = {id:'p'+Date.now().toString(36)+'btp', nome:'BTP', tipo:'obb', valore:imp, rend:0, pac:0}; S.pos.push(b); S.diario.unshift({d:oggi(), t:`Comprati ${eur(imp)} di BTP`, e:imp, btp:true}); }}); }
   // BTP€i 2039: metà della parte obbligazionaria, a tagli da 1.000 € nominali (circa 1.075 €)
   const eiV = S.pos.filter(p => p.isin === BTPEI.isin).reduce((a,p)=>a+num(p.valore),0), eiMan = tg.obb/200*T.tot - eiV;
-  if(oroOn() && fatti.regime && eiMan >= BTPEI.taglio && !S.diario.some(x => x.d.startsWith(mk) && x.btpei)){ const da = Math.max(0, BTPEI.taglio - T.t.liq), dalLiq = BTPEI.taglio - da;
+  if(oroOn() && !infOn() && fatti.regime && eiMan >= BTPEI.taglio && !S.diario.some(x => x.d.startsWith(mk) && x.btpei)){ const da = Math.max(0, BTPEI.taglio - T.t.liq), dalLiq = BTPEI.taglio - da;
     M.push({key:'btpei-'+mk, t:`Compra 1 taglio di ${BTPEI.nome}`, d:`1.000 € nominali, circa ${eur(BTPEI.taglio)}. ISIN ${BTPEI.isin}. ${da > 0 ? `Paga con ${eur(dalLiq)} di liquidità e ${eur(da)} vendendo AGGH.` : 'Paga con la liquidità sul conto.'} Prima controlla che il broker lo tratti.`, perche:'passo 5: metà delle obbligazioni in BTP€i 2039, protetti dall\'inflazione e con scadenza ai tuoi 65 anni', importo:BTPEI.taglio, copia:[['ISIN BTP€i 2039', BTPEI.isin]],
       fatto:() => { const l = posPer('liq')[0]; if(l) l.valore = +(num(l.valore) - dalLiq).toFixed(2); if(da > 0){ const g = ensurePos('obb'); g.valore = +Math.max(0, num(g.valore) - da).toFixed(2); }
         let b = S.pos.find(p => p.isin === BTPEI.isin); if(!b){ b = {id:'p'+Date.now().toString(36)+'ei', nome:BTPEI.nome, isin:BTPEI.isin, tipo:'obb', valore:0, rend:0, pac:0}; S.pos.push(b); }
@@ -1196,7 +1223,7 @@ function renderRegole(){
   $('rulesList').innerHTML = [
     `Nuovi versamenti: vanno prima nella parte più sotto l'obiettivo, così si ribilancia senza vendere e senza tasse.`,
     `Titoli singoli: nessuno sopra il ${CAP()}% del totale, satellite al massimo ${tg.tit}%. Sopra il limite i loro PAC vanno in pausa e l'eccesso si vende in ${S.auto.tranche} tranche mensili.`,
-    S.profilo.rischio === 'moderato' && S.auto.sat10 !== false ? (oroOn() ? `Satellite: tra 2.000 e 5.000 € tutto in oro (5%); sopra 5.000 € sale al 10%: 5% oro e 5% titoli singoli, preso dalle azioni globali. Obbligazioni: metà in BTP€i 2039.` : `Satellite (oro, emergenti, chip, singole azioni, Bitcoin): 5% fino a 5.000 €, poi 10%, preso dalle azioni globali. Ogni singola voce resta sotto il suo limite della scala del rischio.`) : '',
+    S.profilo.rischio === 'moderato' && S.auto.sat10 !== false ? (oroOn() ? `Satellite: tra 2.000 e 5.000 € tutto in oro (5%); sopra 5.000 € sale al 10%: 5% oro e 5% titoli singoli, preso dalle azioni globali. Obbligazioni: ${infOn() ? 'dalla rata di febbraio 2027 metà nell\'ETF inflazione IBCI con un piano mensile, metà in AGGH' : 'metà in BTP€i 2039'}.` : `Satellite (oro, emergenti, chip, singole azioni, Bitcoin): 5% fino a 5.000 €, poi 10%, preso dalle azioni globali. Ogni singola voce resta sotto il suo limite della scala del rischio.`) : '',
     `Prima si ribilancia con i versamenti nuovi, senza vendere. Ribilanciamento con vendita solo se una parte si allontana di più di ${S.auto.banda} punti dall'obiettivo, oppure una volta l'anno a gennaio.`,
     S.auto.glide ? (am > 10 ? `Pensione tra ${am} anni: dai ${num(S.profilo.pensione)-10} anni l'autopilota sposta 2 punti l'anno da azioni a obbligazioni.` : `Pensione tra ${am} anni: obiettivo azioni già ridotto a ${tg.az}%, obbligazioni ${tg.obb}%.`) : 'Riduzione delle azioni verso la pensione: disattivata.',
     `Non decide mai in base a notizie o previsioni: solo pesi, limiti e date.`
@@ -1685,7 +1712,7 @@ function renderGuida(T){
     ${g.calc ? `<div class="emcalc"><label for="gdSpese">Le tue spese di un mese, in euro</label><input id="gdSpese" inputmode="decimal" placeholder="Per esempio 1500" value="${num(S.profilo.spese) || ''}"><p class="small" id="gdEmOut">${num(S.profilo.spese) ? `Il tuo fondo di emergenza: ${esc(eur(3*num(S.profilo.spese)))}.` : 'Scrivi le spese e ti dico quanto mettere da parte.'}</p></div>` : ''}
     <p class="small mute">Perché lo facciamo: ${esc(m.perche)}.</p>
     <div class="gd-acts">${copia.map((c, j) => `<button type="button" class="ghost" data-gcopy="${j}">Copia ${esc(c[0])}</button>`).join('')}${link.map(l => /^https:\/\//.test(l[1]) ? `<a class="btn ghostlink" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>` : '').join('')}</div>
-    <button type="button" class="gd-done" data-gdone="${idx}">${esc(m.bottone || 'Ho finito questo passo')}</button>
+    ${m.alt ? `<button type="button" class="ghost" data-galt="${idx}" style="width:100%;margin-bottom:8px">${esc(m.alt[0])}</button>` : ''}<button type="button" class="gd-done" data-gdone="${idx}">${esc(m.bottone || 'Ho finito questo passo')}</button>
     <p class="small mute" style="margin-top:8px">${M.length > 1 ? `Dopo questo ti aspettano altre ${M.length - 1} mosse di questo mese.` : 'È l\'ultima mossa di questo mese.'} Hai dubbi? <a href="#tutor">Chiedi al tutor</a>.</p>`;
   card.dataset.key = m.key;
 }
@@ -1696,14 +1723,89 @@ $('gdCard').addEventListener('input', e => { if(e.target.id !== 'gdSpese') retur
 $('gdCard').addEventListener('click', async e => {
   const c = e.target.closest('button[data-gcopy]');
   if(c){ const m = ultimeMosse.find(x => x.key === $('gdCard').dataset.key), v = (m?.copia || guida(m).copia || [])[+c.dataset.gcopy]; if(!v) return; try{ await navigator.clipboard.writeText(v[1]); toast(`Copiato: ${v[1]}. Incollalo nella ricerca del broker.`); }catch(err){ toast(`${v[0]}: ${v[1]}`); } return; }
+  const al = e.target.closest('button[data-galt]'); if(al){ const m = ultimeMosse[+al.dataset.galt]; if(m?.alt){ change(() => m.alt[1]()); toast('Fatto: INVEST ha aggiornato il piano.'); } return; }
   const d = e.target.closest('button[data-gdone]'); if(!d) return; const m = ultimeMosse[+d.dataset.gdone]; if(!m || !m.fatto) return;
   change(() => m.fatto()); scrollTo(0, 0); toast('Bravo, passo fatto e segnato nel diario. Ecco il prossimo.');
+});
+
+/* ---------- prova con soldi finti (separata dal portafoglio vero) ---------- */
+const PV_GIORNI = 30, PV_CAP = 1000;
+function pvConti(P){
+  const fee = FEE_ORD(); let cap = P.cap0, comm = 0, tasse = 0, minus = 0, su = 0;
+  const righe = P.giorni.map(g => { const q = (cap - fee)/g.p1, out = q*g.p2 - fee, gain = out - cap, t = gain > 0 ? gain*TASSA : 0;
+    cap = out - t; comm += 2*fee; tasse += t; if(gain < 0) minus += -gain; else su++; return {...g, gain, t, cap}; });
+  let hold = P.cap0, holdT = 0;
+  if(P.giorni.length){ const q0 = (P.cap0 - fee)/P.giorni[0].p1, v = q0*P.giorni.at(-1).p2 - fee, g = v - P.cap0; holdT = Math.max(0, g)*TASSA; hold = v - holdT; }
+  let capA = P.cap0, nA = 0; P.giorni.forEach(g => { if(g.v === 'fuori') return; nA++; const q = (capA - fee)/g.p1, out = q*g.p2 - fee, gain = out - capA; capA = out - (gain > 0 ? gain*TASSA : 0); });
+  return {righe, cap, comm, tasse, minus, su, hold, holdT, holdC: P.giorni.length ? 2*fee : 0, capA, nA, nV: P.giorni.filter(g => g.v).length};
+}
+
+function pvPrompt(){
+  const P = S.prova || {cap0:PV_CAP, giorni:[]}, c = pvConti(P), fee = FEE_ORD(), cap = P.giorni.length ? c.cap : P.cap0, pari = 2*fee/cap*100;
+  const storia = P.giorni.slice(-10).map(g => `${g.d}: ${g.p1} -> ${g.p2} € (${((g.p2/g.p1-1)*100).toFixed(2)}%)${g.v ? ', analista ' + g.v : ''}`).join('; ') || 'nessun giorno ancora';
+  return `Sei un analista quantitativo prudente, al servizio di un investitore italiano principiante. Oggi è ${new Date().toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long', year:'numeric'})}. Valuti SOLO a scopo educativo, con soldi finti, se oggi abbia senso un acquisto la mattina e una vendita la sera dello stesso giorno dell'ETF VWCE (Vanguard FTSE All-World, ISIN IE00BK5BQT80, borsa Xetra 9:00-17:30), comprato dopo le 9:30 e venduto entro le 17:30.
+Dati della prova: capitale finto ${cap.toFixed(2)} €; commissione ${fee} € per ordine, quindi ${2*fee} € a giro; tasse 26% sui giorni in guadagno, e le perdite di un ETF non compensano i guadagni di un ETF. Soglia di pareggio lorda: +${pari.toFixed(2)}% in giornata. Ultimi giorni della prova: ${storia}. Il portafoglio vero (VWCE e AGGH con piani mensili) non si tocca mai per il trading.
+Procedura, in quest'ordine:
+1. Cerca sul web le notizie di oggi, ciascuna con data e fonte: calendario macro (BCE, Fed, inflazione, lavoro USA), chiusura delle borse asiatiche, futures USA ed europei, trimestrali delle grandi aziende, festività o chiusure anticipate.
+2. Stima il movimento atteso di VWCE tra le 9:30 e le 17:30 (di solito tra -1% e +1%) e confrontalo con la soglia di pareggio.
+3. Tieni conto delle evidenze: in media i guadagni delle azioni arrivano più di notte che tra apertura e chiusura, e la grande maggioranza dei trader giornalieri perde soldi.
+4. Decidi ENTRA solo se c'è un motivo concreto e verificabile per un rialzo in giornata almeno 3 volte la soglia di pareggio; altrimenti FUORI. Se mancano dati affidabili, FUORI.
+Vietato: leva, CFD, opzioni, vendite allo scoperto, cripto, consigli presi dai social, inventare numeri. Se un dato non lo trovi, dillo.
+Rispondi in italiano semplice, al massimo 130 parole, senza Markdown, esattamente così:
+VERDETTO: ENTRA oppure VERDETTO: FUORI
+Perché: 2-3 frasi.
+Cosa guardare stasera: 1 frase.
+Fonti: titolo e data di ogni fonte.
+Esercizio con soldi finti. Sono un'IA, non un consulente autorizzato.`;
+}
+function pvSetV(v){ if(!S.prova) return; change(() => { S.prova.verdetto = {d:oggi(), v}; }); toast(v === 'entra' ? 'Verdetto registrato: ENTRA.' : 'Verdetto registrato: FUORI.'); }
+function renderProva(){
+  if(!$('pvBox')) return;
+  const P = S.prova, box = $('pvBox');
+  const vv = P && P.verdetto?.d === oggi() ? P.verdetto.v : null;
+  $('pvAi').hidden = !P || (P.giorni.length >= PV_GIORNI);
+  $('pvV').innerHTML = P ? `<span class="small">${vv ? `Verdetto di oggi: <b>${vv.toUpperCase()}</b>.` : 'Verdetto di oggi:'}</span> <button type="button" class="ghost" data-pvv="entra">Ha detto ENTRA</button> <button type="button" class="ghost" data-pvv="fuori">Ha detto FUORI</button>` : '';
+  if(!P){ box.innerHTML = `<p>Parti con ${eur(PV_CAP)} finti. Ti servono 2 minuti al giorno: uno la mattina dopo le 9:30, uno la sera prima delle 17:30.</p><button type="button" id="pvStart">Inizia la prova con ${eur(PV_CAP)} finti</button>`; $('pvRes').innerHTML = ''; $('pvTab').innerHTML = ''; return; }
+  const c = pvConti(P), n = P.giorni.length, fine = n >= PV_GIORNI, d = oggi(), giaOggi = P.giorni.some(g => g.d === d);
+  const ora = new Date().getHours();
+  if(fine) box.innerHTML = `<p><b>Prova finita: ${n} giorni su ${PV_GIORNI}.</b> ${c.cap > c.hold ? `Il mattina-sera ha reso ${eur(c.cap - c.hold)} più che tenerlo fermo.` : `Tenerlo fermo ha reso ${eur(c.hold - c.cap)} più del mattina-sera, senza fare niente.`} Ricorda che 30 giorni sono pochi: conta anche quanto tempo e stress ti è costato.</p>`;
+  else if(P.aperto) box.innerHTML = `<label for="pvP">Sera: scrivi il prezzo di VWCE che vedi adesso su Trade Republic</label><p class="small mute">Stamattina hai "comprato" a ${eur(P.aperto.p1, 2)}. Fallo prima delle 17:30.</p><div class="pv-row"><input id="pvP" inputmode="decimal" placeholder="Per esempio 169,60"><button type="button" id="pvGo" data-op="vendi">Vendo (finto)</button></div>`;
+  else if(giaOggi) box.innerHTML = `<p>Per oggi hai finito. Torna domani mattina, dopo le 9:30, per il giorno ${n + 1} di ${PV_GIORNI}.</p>`;
+  else box.innerHTML = `<label for="pvP">${ora >= 15 ? 'Il giorno di prova si fa dalla mattina: puoi iniziare anche ora, ma il risultato sarà meno realistico. ' : ''}Mattina: scrivi il prezzo di VWCE che vedi adesso su Trade Republic</label><p class="small mute">Giorno ${n + 1} di ${PV_GIORNI}. Lo trovi aprendo "FTSE All-World USD (Acc)": è il numero grande in alto.</p><div class="pv-row"><input id="pvP" inputmode="decimal" placeholder="Per esempio 169,60"><button type="button" id="pvGo" data-op="compra">Compro (finto)</button></div>`;
+  box.innerHTML += `<p style="margin-top:12px"><button type="button" class="ghost" id="pvReset">${P.conferma ? 'Tocca di nuovo per ricominciare da zero' : 'Ricomincia la prova'}</button></p>`;
+  $('pvRes').innerHTML = [
+    ['Mattina-sera', eur(c.cap, 2), `giorni in guadagno ${c.su} su ${n}`],
+    ['Seguendo l\'analista IA', eur(c.capA, 2), `entrato ${c.nA} giorni su ${n}${c.nV < n ? `, ${n - c.nV} senza verdetto` : ''}`],
+    ['Tenendolo fermo', eur(c.hold, 2), n ? 'stesso ETF, stessi giorni' : 'parte dal primo giorno'],
+    ['Commissioni pagate', eur(c.comm, 2), `contro ${eur(c.holdC, 2)} tenendolo fermo`],
+    ['Tasse pagate', eur(c.tasse, 2), `perdite non recuperabili: ${eur(c.minus, 2)}`]
+  ].map(r => `<div><span class="small mute">${esc(r[0])}</span><b>${esc(r[1])}</b><span class="small mute">${esc(r[2])}</span></div>`).join('');
+  $('pvTab').innerHTML = n ? `<thead><tr><th>Giorno</th><th>Mattina</th><th>Sera</th><th>Analista</th><th>Guadagno</th><th>Tasse</th><th>Capitale</th></tr></thead><tbody>${c.righe.slice().reverse().map((g, i) => `<tr><td data-l="Giorno">${n - i} · ${esc(g.d.split('-').reverse().slice(0,2).join('/'))}</td><td data-l="Mattina">${esc(eur(g.p1, 2))}</td><td data-l="Sera">${esc(eur(g.p2, 2))}</td><td data-l="Analista">${g.v ? g.v.toUpperCase() : '—'}</td><td data-l="Guadagno">${esc(eur(g.gain, 2))}</td><td data-l="Tasse">${esc(eur(g.t, 2))}</td><td data-l="Capitale">${esc(eur(g.cap, 2))}</td></tr>`).join('')}</tbody>` : '';
+}
+$('prova').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.pvv) return pvSetV(t.dataset.pvv);
+  if(t.id === 'pvAsk'){
+    if(typeof apriClaude === 'function'){ apriClaude(pvPrompt()); toast('Si apre Claude con la domanda pronta. Poi torna qui e tocca il verdetto che ti ha dato.'); return; }
+    if(!sampleFn){ toast('L\'analista funziona su claude.ai o dall\'app installata.'); return; }
+    t.disabled = true; $('pvAiOut').textContent = 'L\'analista sta leggendo le notizie di oggi…';
+    try{ const r = await sampleFn(pvPrompt(), {webSearch:true, modelTier:'default', cache:false, onText:({text}) => { $('pvAiOut').textContent = text; }});
+      const txt = String(r.text || ''); $('pvAiOut').textContent = txt; const m = txt.match(/VERDETTO:\s*(ENTRA|FUORI)/i); if(m) pvSetV(m[1].toLowerCase()); }
+    catch(err){ $('pvAiOut').textContent = ''; toast('L\'analista non ha risposto, riprova tra poco.'); }
+    t.disabled = false; return;
+  }
+  if(t.id === 'pvStart') return change(() => { S.prova = {cap0:PV_CAP, isin:STR.az.isin, inizio:oggi(), giorni:[], aperto:null}; });
+  if(t.id === 'pvReset'){ if(!S.prova.conferma){ S.prova.conferma = 1; renderProva(); setTimeout(() => { if(S.prova){ delete S.prova.conferma; renderProva(); } }, 6000); return; }
+    return change(() => { S.prova = null; }), toast('Prova azzerata. Se è stato un errore, premi Annulla in alto.'); }
+  if(t.id === 'pvGo'){ const p = num($('pvP').value); if(!(p > 10 && p < 2000)){ toast('Scrivi il prezzo in euro, per esempio 169,60.'); return; }
+    if(t.dataset.op === 'compra') change(() => { S.prova.aperto = {d:oggi(), p1:p}; });
+    else { const ap = S.prova.aperto; change(() => { S.prova.giorni.push({d:ap.d, p1:ap.p1, p2:p, v: S.prova.verdetto?.d === ap.d ? S.prova.verdetto.v : undefined}); S.prova.aperto = null; }); toast('Giorno di prova registrato. Ci vediamo domani mattina.'); } }
 });
 function renderGloss(){ $('glossList').innerHTML = GLOSS.map(g => `<li><b>${esc(g[0])}</b><span class="small">${esc(g[1])}</span></li>`).join(''); }
 renderGloss();
 
 /* ---------- schermate ---------- */
-const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["calendario", "Scadenze"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["panico", "Anti-panico"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["scala", "Scala del rischio"], ["watchlist", "Titoli singoli"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["sicurezza", "Sicurezza e famiglia"], ["installa", "Installa"]]}];
+const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"], ["prova", "Prova soldi finti"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["calendario", "Scadenze"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["panico", "Anti-panico"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["scala", "Scala del rischio"], ["watchlist", "Titoli singoli"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["sicurezza", "Sicurezza e famiglia"], ["installa", "Installa"]]}];
 const PAGES = VIEWS.flatMap(v => v.s.map(([id, n]) => ({id, n, v:v.id})));
 let curPage = null;
 function vai(id, inner){
