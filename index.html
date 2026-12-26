@@ -282,6 +282,21 @@ main.view{min-height:calc(100dvh - 200px)}
 .pan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pan-grid span{display:block;font-size:12px;color:var(--mute)}.pan-grid b{font-size:22px;font-variant-numeric:tabular-nums}
 .pan-grid b.neg{color:var(--car)}
+.sg-list{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.sg-list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start}
+.sg-dot{width:14px;height:14px;border-radius:50%;margin-top:4px;grid-row:span 3}
+.sg-dot.verde{background:#2f9e5b}.sg-dot.giallo{background:#e0a400}.sg-dot.rosso{background:#d6332a}
+.sg-st{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.sg-st.verde{color:light-dark(#1f7a45,#5fd08c)}.sg-st.giallo{color:var(--warn)}.sg-st.rosso{color:var(--car)}
+.sg-v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.sg-fix{font-weight:700;border-left:4px solid var(--pru);padding:8px 12px;background:var(--panel);border-radius:8px}
+.esempio{display:inline-block;font-size:12px;font-weight:700;background:var(--slab);color:#101418;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.sc-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.sc-list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sc-list li.attivo{border:2px solid var(--car)}
+.sc-list b{display:block;margin-bottom:4px}
+.pr-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.pr-res div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.pr-res b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .sema{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:#fff;text-decoration:none}
 .sema i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
 .sema.verde i{background:#3ddc84}.sema.giallo i{background:#ffd84a}.sema.rosso i{background:#ff5a4f}
@@ -468,6 +483,9 @@ main.view{min-height:calc(100dvh - 200px)}
     <ol class="gd-steps" id="panSteps"></ol>
     <button type="button" class="gd-done" id="panBtn">Ho paura e vorrei vendere</button>
     <p class="small mute" id="panState" style="margin-top:8px"></p>
+    <h3 style="margin-top:24px">Se succede questo, facciamo quello</h3>
+    <p class="mute">Le decisioni prese adesso, a mente fredda, per ogni situazione. Quando succede, non devi pensare: segui la riga.</p>
+    <ul class="sc-list" id="scList"></ul>
   </div>
 </section>
 <section class="band panel" id="proiezione">
@@ -516,7 +534,17 @@ main.view{min-height:calc(100dvh - 200px)}
     <div class="pv-box" id="pvAi"><b>Analista IA del mattino</b><p class="small mute">Come l'assistente IA di eToro: legge le notizie del giorno e la tua prova, poi dice se oggi un giro mattina-sera avrebbe senso (ENTRA) oppure no (FUORI). INVEST registra il verdetto e alla fine confronta tre strategie: tutti i giorni, solo quando l'analista dice ENTRA, tenere fermo.</p><button type="button" class="ghost" id="pvAsk">Chiedi all'analista di oggi</button><div id="pvAiOut" class="small" style="white-space:pre-wrap;margin-top:10px"></div><div class="pv-row" id="pvV" style="margin-top:8px"></div></div><div class="pv-box" id="pvBox"></div>
     <div class="pv-res" id="pvRes"></div>
     <div class="scroll"><table class="stack" id="pvTab"></table></div>
-    <p class="small mute" id="pvNote">Come conta INVEST: ogni giorno 1 € di commissione per comprare e 1 € per vendere, come su Trade Republic. Sui giorni in guadagno paghi il 26% di tasse subito. Le perdite di un ETF non si possono usare per pagare meno tasse sui guadagni di un altro ETF (sono "redditi diversi" contro "redditi di capitale"): restano nel cassetto fiscale per 4 anni e servono solo con azioni singole, ETC o certificati. Il confronto "tenendolo fermo" compra il primo giorno e vende l'ultimo, con le stesse commissioni e tasse. "Seguendo l'analista" fa il giro solo nei giorni in cui l'analista ha detto ENTRA. Da eToro abbiamo preso l'idea dell'assistente che spiega il mercato e del portafoglio di prova affidato a un agente IA; non abbiamo preso la copia dei trader e il sentiment dei social, vietati dalle regole del piano. Esercizio educativo, non un consiglio.</p>
+    <p class="small mute" id="pvNote">Come conta INVEST: ogni giorno 1 € di commissione per comprare e 1 € per vendere, come su Trade Republic. Sui giorni in guadagno paghi il 26% di tasse subito. Le perdite di un ETF non si possono usare per pagare meno tasse sui guadagni di un altro ETF (sono "redditi diversi" contro "redditi di capitale"): restano nel cassetto fiscale per 4 anni e servono solo con azioni singole, ETC o certificati. Il confronto "tenendolo fermo" compra il primo giorno e vende l'ultimo, con le stesse commissioni e tasse. "Seguendo l'analista" fa il giro solo nei giorni in cui l'analista ha detto ENTRA. Da eToro abbiamo preso l'idea dell'assistente che spiega il mercato e del portafoglio di prova affidato a un agente IA; non abbiamo preso la copia dei trader e il sentiment dei social, vietati dalle regole del piano. Attenzione: 30 giorni non bastano per dimostrare che un metodo funziona, servono anni e molti giorni indipendenti. Esercizio educativo, non un consiglio.</p>
+  </div>
+</section>
+<section class="band" id="previsioni">
+  <div class="wrap">
+    <h2>Registro delle previsioni <span class="esempio" id="prEs" hidden>Valori di esempio</span></h2>
+    <p class="mute">Ogni sabato Claude scrive qualche previsione precisa, con una probabilità e una data, per esempio "l'inflazione dell'area euro a gennaio sarà sotto il 3%: 60%". Alla scadenza si segna com'è andata, anche quando ha sbagliato. Così si vede se le previsioni valgono qualcosa, invece di fidarsi a parole.</p>
+    <p class="sg-fix">Per 12 mesi le previsioni non toccano i tuoi soldi né le mosse.</p>
+    <div class="pr-res" id="prRes"></div>
+    <div class="scroll"><table class="stack" id="prTab"></table></div>
+    <p class="small mute">Come si legge il punteggio: per ogni previsione verificata si fa (probabilità − esito) al quadrato, dove l'esito vale 1 se è successo e 0 se no. Più è basso, meglio è: 0 è perfetto, 0,25 è come tirare a indovinare con il 50%. Il confronto è con la "previsione ingenua", cioè la frequenza con cui l'evento è successo in passato: se Claude non fa meglio di quella, le sue previsioni non servono. Anche dopo un anno un buon punteggio può essere fortuna.</p>
   </div>
 </section>
 <section class="band panel" id="glossario">
@@ -541,6 +569,15 @@ main.view{min-height:calc(100dvh - 200px)}
   </div>
 </section>
 
+<section class="band panel" id="segnali">
+  <div class="wrap">
+    <h2>Cruscotto dei segnali <span class="esempio" id="sgEs" hidden>Valori di esempio</span></h2>
+    <p class="mute">Cinque segnali che i grandi gestori guardano per capire il clima dei mercati. Servono a capire e a prepararsi, non a comprare o vendere: le tue rate restano le stesse.</p>
+    <p class="sg-fix">Il cruscotto non cambia le rate.</p>
+    <ul class="sg-list" id="sgList"></ul>
+    <p class="small mute" id="sgNote"></p>
+  </div>
+</section>
 <section class="band" id="scala">
   <div class="wrap">
     <h2>La scala del rischio</h2>
@@ -912,7 +949,7 @@ function render(){
   const A = avvisi(T), ICON = {alta:'!',media:'!',info:'i'};
   $('alerts').innerHTML = A.map(a => `<li class="lv-${a[0]}"><span class="ic" aria-label="${a[0]==='alta'?'Importante':a[0]==='media'?'Attenzione':'Informazione'}">${ICON[a[0]]}</span><div><strong>${esc(a[1])}</strong><span class="small">${esc(a[2])}</span></div></li>`).join('') || '<li class="lv-info"><span class="ic">i</span><div><strong>Tutto in ordine</strong><span class="small">Nessun avviso.</span></div></li>';
   renderRibil(T);
-  renderMosse(T); renderGuida(T); renderHero(T); renderRend(T); renderScala(); renderCalendario(); renderPanico(); renderSicurezza(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest(); renderProva();
+  renderMosse(T); renderGuida(T); renderHero(T); renderRend(T); renderScala(); renderCalendario(); renderPanico(); renderSicurezza(); renderPercorso(); renderDiario(); renderRegole(); renderWatch(); renderCosti(); renderStress(); renderTips(); renderQuest(); renderProva(); renderSegnali(); renderScenari(); renderPrev();
 
   const anniOriz = Math.round(mesiOriz()/12);
   $('projTitle').textContent = `A ${S.profilo.pensione} anni: ${eur(scB.anni.at(-1).p50)} con il piano, ${eur(scA.anni.at(-1).p50)} continuando così`;
@@ -1768,7 +1805,7 @@ function renderProva(){
   if(!P){ box.innerHTML = `<p>Parti con ${eur(PV_CAP)} finti. Ti servono 2 minuti al giorno: uno la mattina dopo le 9:30, uno la sera prima delle 17:30.</p><button type="button" id="pvStart">Inizia la prova con ${eur(PV_CAP)} finti</button>`; $('pvRes').innerHTML = ''; $('pvTab').innerHTML = ''; return; }
   const c = pvConti(P), n = P.giorni.length, fine = n >= PV_GIORNI, d = oggi(), giaOggi = P.giorni.some(g => g.d === d);
   const ora = new Date().getHours();
-  if(fine) box.innerHTML = `<p><b>Prova finita: ${n} giorni su ${PV_GIORNI}.</b> ${c.cap > c.hold ? `Il mattina-sera ha reso ${eur(c.cap - c.hold)} più che tenerlo fermo.` : `Tenerlo fermo ha reso ${eur(c.hold - c.cap)} più del mattina-sera, senza fare niente.`} Ricorda che 30 giorni sono pochi: conta anche quanto tempo e stress ti è costato.</p>`;
+  if(fine) box.innerHTML = `<p><b>Prova finita: ${n} giorni su ${PV_GIORNI}.</b> ${c.cap > c.hold ? `Il mattina-sera ha reso ${eur(c.cap - c.hold)} più che tenerlo fermo.` : `Tenerlo fermo ha reso ${eur(c.hold - c.cap)} più del mattina-sera, senza fare niente.`} Ricorda che 30 giorni non bastano per dimostrare che un metodo funziona: anche un risultato buono può essere fortuna. Conta anche quanto tempo e stress ti è costato.</p>`;
   else if(P.aperto) box.innerHTML = `<label for="pvP">Sera: scrivi il prezzo di VWCE che vedi adesso su Trade Republic</label><p class="small mute">Stamattina hai "comprato" a ${eur(P.aperto.p1, 2)}. Fallo prima delle 17:30.</p><div class="pv-row"><input id="pvP" inputmode="decimal" placeholder="Per esempio 169,60"><button type="button" id="pvGo" data-op="vendi">Vendo (finto)</button></div>`;
   else if(giaOggi) box.innerHTML = `<p>Per oggi hai finito. Torna domani mattina, dopo le 9:30, per il giorno ${n + 1} di ${PV_GIORNI}.</p>`;
   else box.innerHTML = `<label for="pvP">${ora >= 15 ? 'Il giorno di prova si fa dalla mattina: puoi iniziare anche ora, ma il risultato sarà meno realistico. ' : ''}Mattina: scrivi il prezzo di VWCE che vedi adesso su Trade Republic</label><p class="small mute">Giorno ${n + 1} di ${PV_GIORNI}. Lo trovi aprendo "FTSE All-World USD (Acc)": è il numero grande in alto.</p><div class="pv-row"><input id="pvP" inputmode="decimal" placeholder="Per esempio 169,60"><button type="button" id="pvGo" data-op="compra">Compro (finto)</button></div>`;
@@ -1801,11 +1838,68 @@ $('prova').addEventListener('click', async e => {
     if(t.dataset.op === 'compra') change(() => { S.prova.aperto = {d:oggi(), p1:p}; });
     else { const ap = S.prova.aperto; change(() => { S.prova.giorni.push({d:ap.d, p1:ap.p1, p2:p, v: S.prova.verdetto?.d === ap.d ? S.prova.verdetto.v : undefined}); S.prova.aperto = null; }); toast('Giorno di prova registrato. Ci vediamo domani mattina.'); } }
 });
+/* ---------- 25/12/2026: cruscotto dei segnali, scenari, registro delle previsioni ---------- */
+// I segnali e le previsioni non entrano mai in target() né nelle mosse: solo da leggere.
+const SG_NOMI = {tendenza:['Tendenza', 'Le borse mondiali sono sopra o sotto la loro media degli ultimi 10 mesi? Sopra di solito vuol dire mercato in salute.'],
+  forza:['Forza', 'Quanto hanno reso le borse negli ultimi 12 mesi rispetto a tenere i soldi in liquidità.'],
+  prezzo:['Prezzo', 'Il CAPE dice quanto costano le azioni rispetto agli utili degli ultimi 10 anni. Più è alto della sua media, più è probabile che i prossimi anni rendano meno.'],
+  tassi:['Tassi', 'Il rendimento dei titoli di Stato a 10 anni rispetto ai tassi brevi della BCE. Se i lunghi pagano più dei brevi, è la situazione normale.'],
+  inflazione:['Inflazione', 'Quanto salgono i prezzi in Italia e se stanno salendo più o meno di prima.']};
+const SG_ESEMPIO = [
+  {k:'tendenza', c:'verde', v:'+4% sopra la media', f:'esempio'},
+  {k:'forza', c:'verde', v:'+12% contro +2,5%', f:'esempio'},
+  {k:'prezzo', c:'rosso', v:'CAPE 38 contro media 27', f:'esempio'},
+  {k:'tassi', c:'verde', v:'4,1% contro 2,75%', f:'esempio'},
+  {k:'inflazione', c:'giallo', v:'3% e in calo', f:'esempio'}];
+const PR_ESEMPIO = [
+  {ev:'Inflazione area euro di gennaio 2027 sotto il 3%', p:60, scad:'2027-02-03', base:45, esito:null},
+  {ev:'La BCE lascia i tassi fermi alla riunione di febbraio 2027', p:70, scad:'2027-02-05', base:65, esito:null},
+  {ev:'Borse mondiali (in euro) più alte a fine gennaio che a fine dicembre', p:55, scad:'2027-01-31', base:60, esito:null}];
+const SG_COL = {verde:'Verde', giallo:'Giallo', rosso:'Rosso'};
+function feedDati(){ try{ return FEED || null; }catch(e){ return null; } } // FEED esiste solo nell'app installata
+const linkOk = u => typeof u === 'string' && /^https:\/\//.test(u);
+function renderSegnali(){
+  if(!$('sgList')) return;
+  const F = feedDati(), vivi = F && Array.isArray(F.segnali) && F.segnali.length, L = (vivi ? F.segnali : SG_ESEMPIO).filter(x => x && SG_NOMI[x.k] && SG_COL[x.c]);
+  $('sgEs').hidden = !!vivi;
+  $('sgList').innerHTML = L.map(x => `<li><span class="sg-dot ${x.c}" aria-hidden="true"></span><div><b>${esc(SG_NOMI[x.k][0])}</b> <span class="sg-st ${x.c}">${esc(SG_COL[x.c])}</span></div><div class="sg-v">${esc(String(x.v || '').slice(0, 60))}</div><div class="small mute">${esc(SG_NOMI[x.k][1])}${vivi ? `<br>Fonte: ${linkOk(x.u) ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(String(x.f || 'fonte').slice(0, 80))}</a>` : esc(String(x.f || 'non verificato').slice(0, 80))}${x.d ? ' · ' + esc(dataIt(x.d)) : ''}` : ''}</div></li>`).join('');
+  const vecchio = vivi && F.aggiornato && Date.now() - new Date(F.aggiornato + 'T20:00:00') > 864e5;
+  $('sgNote').textContent = vivi ? `Aggiornato dal controllo serale di Claude del ${dataIt(F.aggiornato || oggi())}${vecchio ? ': attenzione, dati di più di 24 ore fa' : ''}. Verde vuol dire clima tranquillo, giallo attenzione, rosso clima difficile. Nessun colore è un ordine di comprare o vendere.` : 'Questi sono valori di esempio, non dati veri: i valori veri arrivano ogni sera dal controllo di Claude, nell\'app installata. Verde vuol dire clima tranquillo, giallo attenzione, rosso clima difficile. Nessun colore è un ordine di comprare o vendere.';
+}
+function renderScenari(){
+  if(!$('scList')) return;
+  const cd = caduta(), lim = num(S.auto.maxPerdita) || 15;
+  const SC = [
+    ['Le borse scendono del 10%', 'Non si vende niente. Le rate continuano e INVEST le mette su ciò che è sotto quota, di solito le azioni: compri a sconto.'],
+    ['Le borse scendono del 20% o più', 'Come sopra: le rate continuano e vanno su ciò che è sotto quota. Se lo scarto supera 10 punti, a gennaio si ribilancia comprando azioni. Rileggi lo stress test: tutte le crisi sono state recuperate.'],
+    ['Il tuo portafoglio scende del ' + lim + '% dal massimo', 'Scatta il piano anti-panico qui sopra: 48 ore di pausa, nessuna vendita, le rate continuano.', cd >= lim],
+    ['Le borse salgono forte', 'Non si rincorre. Le rate nuove vanno su obbligazioni e oro, se sono sotto quota, così il rischio non cresce da solo.'],
+    ['I tassi salgono', 'Le obbligazioni perdono un po\' di valore subito, ma da lì in poi rendono di più. Non si vende: le rate nuove comprano a rendimenti più alti.'],
+    ['L\'inflazione sale', 'Ci pensa l\'ETF legato all\'inflazione, che sale con i prezzi. Il piano non cambia.'],
+    ['Le tue entrate calano', 'Prima si abbassa la rata mensile in Profilo, poi si usa il fondo di emergenza. Vendere gli investimenti viene per ultimo.']];
+  $('scList').innerHTML = SC.map(([se, fai, on]) => `<li class="${on ? 'attivo' : ''}"><b>Se: ${esc(se)}${on ? ' (sta succedendo adesso)' : ''}</b><span class="small">Facciamo: ${esc(fai)}</span></li>`).join('');
+}
+function renderPrev(){
+  if(!$('prTab')) return;
+  const F = feedDati(), vivi = F && Array.isArray(F.previsioni) && F.previsioni.length, L = (vivi ? F.previsioni : PR_ESEMPIO).filter(x => x && x.ev && isFinite(x.p)).slice(0, 100);
+  $('prEs').hidden = !!vivi;
+  const ver = L.filter(x => x.esito === 0 || x.esito === 1), br = (p, e) => (p/100 - e) ** 2;
+  const mC = ver.length ? ver.reduce((a, x) => a + br(x.p, x.esito), 0) / ver.length : null, mB = ver.length ? ver.reduce((a, x) => a + br(isFinite(x.base) ? x.base : 50, x.esito), 0) / ver.length : null;
+  const f2 = v => v == null ? '—' : v.toLocaleString('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2});
+  $('prRes').innerHTML = [
+    ['Previsioni scritte', String(L.length), `verificate ${ver.length}`],
+    ['Punteggio di Claude', f2(mC), ver.length ? 'più basso è meglio' : 'si calcola alla prima scadenza'],
+    ['Previsione ingenua', f2(mB), 'la frequenza storica'],
+    ['Chi fa meglio', mC == null ? 'Presto per dirlo' : mC < mB ? 'Claude' : 'La storia', ver.length < 30 ? 'servono almeno 30 verifiche' : 'può essere ancora fortuna']
+  ].map(r => `<div><span class="small mute">${esc(r[0])}</span><b>${esc(r[1])}</b><span class="small mute">${esc(r[2])}</span></div>`).join('');
+  $('prTab').innerHTML = `<thead><tr><th>Evento</th><th>Probabilità</th><th>Scadenza</th><th>Frequenza storica</th><th>Esito</th><th>Punteggio</th></tr></thead><tbody>${L.map(x => { const v = x.esito === 0 || x.esito === 1;
+    return `<tr><td data-l="Evento">${esc(String(x.ev).slice(0, 160))}${vivi && linkOk(x.u) ? ` <a class="small" href="${esc(x.u)}" target="_blank" rel="noopener">fonte</a>` : ''}</td><td data-l="Probabilità">${esc(pct(x.p))}</td><td data-l="Scadenza">${x.scad ? esc(dataIt(x.scad)) : '—'}</td><td data-l="Frequenza storica">${isFinite(x.base) ? esc(pct(x.base)) : '—'}</td><td data-l="Esito">${v ? (x.esito ? 'Successo' : 'Non successo') : 'In attesa'}</td><td data-l="Punteggio">${v ? esc(f2(br(x.p, x.esito))) : '—'}</td></tr>`; }).join('')}</tbody>`;
+}
 function renderGloss(){ $('glossList').innerHTML = GLOSS.map(g => `<li><b>${esc(g[0])}</b><span class="small">${esc(g[1])}</span></li>`).join(''); }
 renderGloss();
 
 /* ---------- schermate ---------- */
-const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"], ["prova", "Prova soldi finti"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["calendario", "Scadenze"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["panico", "Anti-panico"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["scala", "Scala del rischio"], ["watchlist", "Titoli singoli"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["sicurezza", "Sicurezza e famiglia"], ["installa", "Installa"]]}];
+const VIEWS = [{"id": "oggi", "n": "Oggi", "s": [["guida", "Prossimo passo"], ["sintesi", "Riepilogo"], ["mosse", "Tutte le mosse"]]}, {"id": "impara", "n": "Impara", "s": [["percorso", "Lezioni"], ["glossario", "Parole facili"], ["astuzie", "Astuzie"], ["prova", "Prova soldi finti"], ["previsioni", "Previsioni"]]}, {"id": "port", "n": "Portafoglio", "s": [["posizioni", "Posizioni"], ["mese", "PAC del mese"], ["avvisi", "Avvisi"], ["calendario", "Scadenze"], ["profilo", "Profilo"], ["diario", "Diario"]]}, {"id": "analisi", "n": "Analisi", "s": [["proiezione", "Proiezione"], ["costi", "Costi"], ["stress", "Stress test"], ["panico", "Anti-panico"], ["analisi", "Analisi di Claude"]]}, {"id": "mercati", "n": "Mercati", "s": [["segnali", "Segnali"], ["scala", "Scala del rischio"], ["watchlist", "Titoli singoli"]]}, {"id": "aiuto", "n": "Aiuto", "s": [["tutor", "Tutor"], ["sicurezza", "Sicurezza e famiglia"], ["installa", "Installa"]]}];
 const PAGES = VIEWS.flatMap(v => v.s.map(([id, n]) => ({id, n, v:v.id})));
 let curPage = null;
 function vai(id, inner){
@@ -1849,6 +1943,7 @@ function apriClaude(testo){ const t = String(testo).slice(0, 7000); window.open(
 async function caricaFeed(){
   try{ const r = await fetch('dati.json', {cache:'no-store'}); if(!r.ok) throw 0; FEED = await r.json(); }catch(e){ return; }
   if(FEED && typeof FEED.messaggio === 'string' && FEED.messaggio){ $('feedTxt').textContent = FEED.messaggio.slice(0, 600); $('feedDate').textContent = FEED.aggiornato ? 'Controllo di Claude del ' + dataIt(FEED.aggiornato) + (Date.now() - new Date(FEED.aggiornato + 'T20:00:00') > 864e5 ? ' · attenzione: dati di più di 24 ore fa' : '') : ''; $('feedBox').hidden = false; }
+  if(typeof renderSegnali === 'function'){ renderSegnali(); renderPrev(); }
 }
 function standalone(){
   caricaFeed();
