@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-25",
+  "aggiornato": "2026-12-26",
   "messaggio": "Controllo di Natale, venerdì 25 dicembre: nessuna mossa nuova e borse chiuse, quindi i prezzi restano quelli del 22/12. Ricorda il bonifico prima dei piani di inizio gennaio.",
   "prezzi": {
     "IE00BK5BQT80": 169.56,
@@ -26,6 +26,47 @@
     {
       "title": "Teleborsa: Borse europee toniche (21/12/2026)",
       "url": "https://www.borsaitaliana.it/borsa/notizie/teleborsa/commenti/borse-europee-toniche-piazza-affari-inclusa-25_2026-12-21_TLB.html?lang=it"
+    }
+  ],
+  "segnali": [
+    {
+      "k": "tendenza",
+      "c": "giallo",
+      "v": "7.406 contro media 7.386: quasi neutra",
+      "f": "Shiller, S&P 500 (USA), medie mensili",
+      "u": "https://shillerdata.com/",
+      "d": "2026-12-25"
+    },
+    {
+      "k": "forza",
+      "c": "verde",
+      "v": "+8% in 12 mesi",
+      "f": "Shiller, S&P 500 (USA), medie mensili",
+      "u": "https://shillerdata.com/",
+      "d": "2026-12-25"
+    },
+    {
+      "k": "prezzo",
+      "c": "rosso",
+      "v": "CAPE 38,3 contro media 29",
+      "f": "Shiller, S&P 500 (USA), medie mensili",
+      "u": "https://shillerdata.com/",
+      "d": "2026-12-25"
+    },
+    {
+      "k": "tassi",
+      "c": "giallo",
+      "v": "Non verificato",
+      "f": "non verificato",
+      "d": "2026-12-25"
+    },
+    {
+      "k": "inflazione",
+      "c": "rosso",
+      "v": "4,2% a novembre, in salita",
+      "f": "Shiller, S&P 500 (USA), medie mensili",
+      "u": "https://shillerdata.com/",
+      "d": "2026-12-25"
     }
   ]
 }
