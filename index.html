@@ -1389,7 +1389,7 @@ function renderCosti(){
 /* ---------- stress test ---------- */
 const CRISI = {
   c2008:{n:'Crisi finanziaria 2008', f:'la crisi finanziaria del 2008', d:{az:-50,obb:5,oro:5,tit:-60,liq:0}, rec:'circa 5 anni per tornare ai massimi'},
-  c2000:{n:'Bolla internet 2000', f:'la bolla internet del 2000', d:{az:-45,obb:10,oro:0,tit:-75,liq:0}, rec:'circa 6 anni per le azioni globali, molti titoli tech non sono mai tornati ai massimi'},
+  c2000:{n:'Bolla internet 2000', f:'la bolla internet del 2000', d:{az:-56,obb:10,oro:0,tit:-75,liq:0}, rec:'circa 13 anni e mezzo per le azioni globali in euro, fino al 2014, con in mezzo la crisi del 2008 (MSCI World in euro, fonte Curvo); molti titoli tech non sono mai tornati ai massimi'},
   c2020:{n:'Covid 2020', f:'il crollo del Covid del 2020', d:{az:-33,obb:-2,oro:-3,tit:-40,liq:0}, rec:'circa 6 mesi'},
   c2022:{n:'Inflazione 2022', f:'l\'inflazione del 2022', d:{az:-17,obb:-14,oro:5,tit:-50,liq:0}, rec:'circa 2 anni'}
 };
@@ -1566,7 +1566,7 @@ function renderPanico(){
   const pausa = S.panico && Date.now() - S.panico < 48*36e5, ore = pausa ? Math.ceil((48*36e5 - (Date.now() - S.panico)) / 36e5) : 0;
   $('panBox').innerHTML = `<div class="pan-grid"><div><span>Calo dal massimo, oggi</span><b class="${cd >= lim ? 'neg' : ''}">${pct(-cd)}</b></div><div><span>Soglia di allarme</span><b>${pct(-lim)}</b></div><div><span>Nel 2008 il piano avrebbe perso</span><b>${pct(c08)}</b></div></div>
     <p class="small">${cd >= lim ? 'Il portafoglio è sceso oltre la soglia: è il momento di seguire il piano qui sotto, non di vendere.' : `Sopra la soglia del ${lim}% INVEST ti mostra questo piano e blocca per 48 ore le mosse fuori dalle regole. Ricorda che in una crisi come il 2008 il piano può scendere anche del ${Math.round(-c08)}%: è normale e si è sempre recuperato, ma servono anni.`}</p>`;
-  $('panSteps').innerHTML = ['Non vendere oggi. Le decisioni prese con la paura sono quasi sempre sbagliate.', 'Continua i PAC: compri a prezzi più bassi, ed è così che si recupera prima.', 'Il tuo fondo di emergenza è separato: non ti serve toccare gli investimenti.', 'Se l\'autopilota propone un ribilanciamento, cioè comprare azioni, seguilo: è comprare a sconto.', 'Guarda lo stress test: tutte le grandi crisi sono state recuperate, dai 6 mesi del Covid ai 5 anni del 2008.', 'Dopo 48 ore, se vuoi ancora cambiare il piano, parlane con il tutor e rifai il questionario di rischio.'].map(x => `<li><span>${esc(x)}</span></li>`).join('');
+  $('panSteps').innerHTML = ['Non vendere oggi. Le decisioni prese con la paura sono quasi sempre sbagliate.', 'Continua i PAC: compri a prezzi più bassi, ed è così che si recupera prima.', 'Il tuo fondo di emergenza è separato: non ti serve toccare gli investimenti.', 'Se l\'autopilota propone un ribilanciamento, cioè comprare azioni, seguilo: è comprare a sconto.', 'Guarda lo stress test: tutte le grandi crisi sono state recuperate, dai 6 mesi del Covid ai circa 13 anni e mezzo della bolla internet del 2000, in euro.', 'Dopo 48 ore, se vuoi ancora cambiare il piano, parlane con il tutor e rifai il questionario di rischio.'].map(x => `<li><span>${esc(x)}</span></li>`).join('');
   $('panBtn').textContent = pausa ? `Pausa attiva: ancora ${ore} ore` : 'Ho paura e vorrei vendere';
   $('panState').textContent = pausa ? 'In questa pausa INVEST non ti propone vendite fuori dalle regole. Rileggi il piano e torna tra poco.' : '';
 }
