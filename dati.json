@@ -1,8 +1,8 @@
 {
-  "aggiornato": "2026-12-30",
-  "messaggio": "Controllo di mercoledì 30 dicembre: nessuna mossa nuova. Domani e il 1° gennaio la borsa tedesca è chiusa; il bollo dello 0,2% al 31/12 lo trattiene il broker. Le rate di inizio mese partono lunedì 4 gennaio.",
+  "aggiornato": "2026-12-31",
+  "messaggio": "Controllo di giovedì 31 dicembre: nessuna mossa nuova, oggi e domani la borsa è chiusa. Le rate di inizio mese partono lunedì 4 gennaio. A gennaio c'è la revisione annuale del profilo, entro il 31/1.",
   "prezzi": {
-    "IE00BK5BQT80": 169.56,
+    "IE00BK5BQT80": 172.05,
     "IE00BDBRDM35": 4.8963
   },
   "note": {
@@ -12,8 +12,8 @@
   },
   "fonti": [
     {
-      "title": "Prezzi VWCE e AGGH letti in Trade Republic il 22/12/2026 (12:07-12:14)",
-      "url": "https://traderepublic.com/it-it"
+      "title": "Borsa Italiana: VWCE, chiusura del 30/12/2026",
+      "url": "https://www.borsaitaliana.it/borsa/etf/scheda/IE00BK5BQT80.html?lang=en"
     },
     {
       "title": "FourWeekMBA: AI Daily 18/12/2026 (Anthropic, NVIDIA)",
